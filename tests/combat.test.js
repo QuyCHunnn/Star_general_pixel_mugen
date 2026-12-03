@@ -913,7 +913,7 @@ test('Yue Fei uses the corrected HD model for support, movement, four attacks, s
 test('all 24 fighters use distinct optimized original portraits instead of package photographs',async()=>{
   const {readFileSync,statSync}=await import('node:fs');const paths=new Set();
   for(const [id,c] of Object.entries(CHARACTERS)){
-    assert.equal(c.boxart,`assets/portraits/v17/${id}.webp`);paths.add(c.boxart);
+    assert.equal(c.boxart,id==='zhao'?'assets/portraits/v18/zhao-horse.webp':`assets/portraits/v17/${id}.webp`);paths.add(c.boxart);
     const path=new URL(`../${c.boxart}`,import.meta.url),bytes=readFileSync(path);
     assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
     assert.ok(statSync(path).size<700000,`${id} portrait exceeds download budget`);

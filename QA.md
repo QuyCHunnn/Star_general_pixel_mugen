@@ -188,3 +188,10 @@ Replaced black page and selection surfaces with warm light surfaces. Selection b
 - Browser confirmed 24/24 selection portraits decoded, no failed requests/page errors in the clean navigation and Guan Yu run. Actual keyboard JJJJ selected the new fourth attack clip. Menu and live battle evidence: `screenshots/portraits-v17.png`, `screenshots/guanyu-v17.png`.
 - Vercel static build passed: 144 files, 234.6 MiB. No Vercel deployment performed.
 - Final live browser smoke test opened training for all 24 fighters and exercised skill input, with ultimate input sampled in both batches. The second 12 all reported active ultimate time; Lu Bu was separately confirmed in God Mode after waiting for summon. Movement/attack frame coverage is primarily the engine tests and diagnostic gallery; browser smoke is not a full matchup playthrough. Preview-server expiry caused connection failures during an earlier attempt; rerunning with a fresh server completed the checks.
+
+### Larger selection previews and Zhao Yun's horse v18
+
+- Removed all compact-height overrides that compressed character covers to 90–130px. Covers now keep a square aspect ratio, contain the complete illustration, and the selection page can scroll vertically instead of clipping/shrinking the portraits.
+- Added a bespoke Zhao Yun + Bạch Long Mã companion portrait. The original humanoid helmet is retained; the white mechanical horse has a separate head and neck. New versioned WebP path prevents reusing the old cached asset.
+- Real browser checks: square covers approximately 251×251 at1890×796, 257×257 at1160×560, and165×165 at390×844. No horizontal overflow, selection content stays within its shell, correct new horse image decoded and no page errors. Screenshots: `screenshots/portrait-size-1890.png`, `-1160.png`, `-390.png`.
+- 79/79 existing combat/art/solo checks passed; static Vercel build passed (144 files,234.7MiB). No live deployment performed.

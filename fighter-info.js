@@ -1,6 +1,6 @@
-import { ULTIMATE_INTRO, ULTIMATE_PROFILES, ultimateSpec } from './ultimate-data.js?v=art17';
-import { CHARACTERS } from './roster.js?v=art17';
-import { COMBO_NAMES } from './combo-data.js?v=art17';
+import { ULTIMATE_INTRO, ULTIMATE_PROFILES, ultimateSpec } from './ultimate-data.js?v=portrait18';
+import { CHARACTERS } from './roster.js?v=portrait18';
+import { COMBO_NAMES } from './combo-data.js?v=portrait18';
 
 const axes = [
   ['Sinh lực', c => c.hp, n => `${n} HP`],

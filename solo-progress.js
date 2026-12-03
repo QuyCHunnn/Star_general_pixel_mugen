@@ -1,5 +1,5 @@
-import { CHARACTERS } from './roster.js?v=art17';
-import { CHALLENGES, DIFFICULTIES } from './solo-content.js?v=art17';
+import { CHARACTERS } from './roster.js?v=portrait18';
+import { CHALLENGES, DIFFICULTIES } from './solo-content.js?v=portrait18';
 export const PROGRESS_KEY='star-general.solo.v1';
 const empty=()=>({version:1,records:{},campaigns:{},challenges:{}});
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
