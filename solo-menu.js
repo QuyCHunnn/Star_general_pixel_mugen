@@ -1,7 +1,7 @@
-import { CHARACTERS } from './roster.js?v=solo16';
-import { STAGES } from './stages.js?v=solo16';
-import { CHALLENGES, DIFFICULTIES, SOLO_MODES, campaignFor } from './solo-content.js?v=solo16';
-import { hasAdvanced, progressKey } from './solo-progress.js?v=solo16';
+import { CHARACTERS } from './roster.js?v=art17';
+import { STAGES } from './stages.js?v=art17';
+import { CHALLENGES, DIFFICULTIES, SOLO_MODES, campaignFor } from './solo-content.js?v=art17';
+import { hasAdvanced, progressKey } from './solo-progress.js?v=art17';
 export function createSoloMenu({getPlayer,store,onStart}){
   const $=id=>document.getElementById(id);let mode='campaign',difficulty='normal',challenge='four',busy=false;
   const dialog=$('solo-menu');

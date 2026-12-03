@@ -1,26 +1,12 @@
-import { CHARACTERS } from './roster.js?v=solo16';
-import { fighterGuide, fighterStats, radarMarkup } from './fighter-info.js?v=solo16';
-import { STAGES } from './stages.js?v=solo16';
+import { CHARACTERS } from './roster.js?v=art17';
+import { fighterGuide, fighterStats, radarMarkup } from './fighter-info.js?v=art17';
+import { STAGES } from './stages.js?v=art17';
 
 export function paintPortrait(ctx, image, id, x, y, size, mirror = false) {
   if (!image) return;
-  if(id==='yuefei'&&image.width/image.height>1.4){
-    const cellW=image.width/3,cellH=image.height/2;
-    ctx.save();ctx.translate(x+(mirror?size:0),y);ctx.scale(mirror?-1:1,1);
-    ctx.drawImage(image,cellW*.52,cellH*.1,cellW*.29,cellH*.29,0,0,size,size);ctx.restore();return;
-  }
-  if (CHARACTERS[id].atlas) {
-    const cellW = image.width / 6, cellH = image.height / 6;
-    ctx.save(); ctx.translate(x + (mirror ? size : 0), y); ctx.scale(mirror ? -1 : 1, 1);
-    ctx.drawImage(image, cellW * .2, cellH * 4.06, cellW * .6, cellH * .48, 0, 0, size, size);
-    ctx.restore(); return;
-  }
-  const normalized = CHARACTERS[id].portrait;
-  const [sx, sy, sw, sh] = normalized
-    ? [normalized[0] * image.width, normalized[1] * image.height, normalized[2] * image.width, normalized[3] * image.height]
-    : [105, 34, 225, 215];
-  ctx.save(); ctx.translate(x + (mirror ? size : 0), y); ctx.scale(mirror ? -1 : 1, 1);
-  ctx.drawImage(image, sx, sy, sw, sh, 0, 0, size, size); ctx.restore();
+  ctx.save();ctx.translate(x+(mirror?size:0),y);ctx.scale(mirror?-1:1,1);
+  ctx.drawImage(image,0,0,image.width,image.height,0,0,size,size);
+  ctx.restore();
 }
 
 export function createCharacterSelect(images, onChange, onStageChange) {
@@ -88,7 +74,7 @@ export function createCharacterSelect(images, onChange, onStageChange) {
   function drawArt(target, id) {
     const character = CHARACTERS[id];
     target.src = character.boxart;
-    target.alt = `Ảnh quảng bá ${character.name} · ${character.model}`;
+    target.alt = `Chân dung ${character.name} · ${character.model}`;
     target.style.objectPosition = character.artPosition;
   }
 

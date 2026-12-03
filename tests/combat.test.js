@@ -484,8 +484,8 @@ test('Wukong changes sides with a real hit; fortress armor reduces damage withou
 test('every new fighter has dedicated run, attacks, supports and ultimate frames, including mounts', () => {
   for (const [id, c] of Object.entries(CHARACTERS).filter(([, c]) => c.atlas)) {
     const game = duel({ player: id }), f = game.fighters[0];
-    const idle = animationFor(f); assert.equal(idle.sheet, id==='yuefei'?'yueHdSupport':c.atlas); assert.equal(idle.row,id==='yuefei'?0:4);
-    f.moving = 1; f.moveTime = .3; assert.equal(animationFor(f).row,id==='yuefei'?1:0);
+    const idle = animationFor(f); assert.equal(idle.sheet, id==='guanyu'?'guanHdSupport':id==='yuefei'?'yueHdSupport':c.atlas); assert.equal(idle.row,['guanyu','yuefei'].includes(id)?0:4);
+    f.moving = 1; f.moveTime = .3; assert.equal(animationFor(f).row,['guanyu','yuefei'].includes(id)?1:0);
     f.moving = 0; f.meter = 100; game.command(0, 'ultimate');
     const ult = animationFor(f); assert.equal(ult.row,id==='yuefei'?0:5); assert.equal(Boolean(ult.mounted), Boolean(c.mountedUltimate));
   }
@@ -512,7 +512,8 @@ test('all 20 new fighters ship real transparent PNG atlases and calibrated six-b
   for (const [id, c] of fighters) {
     const png = readFileSync(new URL(`../assets/${ASSET_FILES[c.atlas]}.png`, import.meta.url));
     assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], id);
-    const layout = EXTENDED_LAYOUT[c.atlas];
+    const { SPRITE_LAYOUT } = await import('../sprite-layout.js');
+    const layout = SPRITE_LAYOUT[c.atlas];
     assert.equal(png.readUInt32BE(16), layout.width, `${id} width`);
     assert.equal(png.readUInt32BE(20), layout.height, `${id} height`);
     assert.equal(png[25], 6, `${id} must have an RGBA atlas`);
@@ -646,7 +647,7 @@ test('four J attacks select four different drawn clips for every fighter and mou
       const clip=animationFor(f);
       clips.push(`${clip.sheet}:${clip.row}:${clip.frame}`);
       if (step >= (mounted?2:3)) {
-        assert.equal(clip.sheet,id==='yuefei'?`yueHdCombo${step}`:id==='lubu'&&mounted?`lubuHdMelee${step}`:`${id}${mounted?'Mounted':''}Combo`);
+        assert.equal(clip.sheet,id==='guanyu'&&!mounted?`guanHdMelee${step}`:id==='yuefei'?`yueHdCombo${step}`:id==='lubu'&&mounted?`lubuHdMelee${step}`:`${id}${mounted?'Mounted':''}Combo`);
         assert.equal(Boolean(clip.mounted), mounted);
         const poses=new Set();
         for (let i=0;i<6;i++) {
@@ -878,13 +879,14 @@ test('melee and projectile finishers cannot launch a living rider off their moun
   }
 });
 
-test('HD v15 provides 15 six-pose RGBA clips at 512px per source cell', async () => {
+test('HD registry provides 22 six-pose RGBA clips at 512px per source cell', async () => {
   const {HD_FILES,HD_FIGHTER_KEYS}=await import('../hd-roster.js');
   const {HD_LAYOUT}=await import('../hd-layout.js');const {readFileSync}=await import('node:fs');
-  assert.equal(Object.keys(HD_FILES).length,15);assert.equal(Object.keys(HD_LAYOUT).length,15);
+  assert.equal(Object.keys(HD_FILES).length,22);assert.equal(Object.keys(HD_LAYOUT).length,15);
   assert.equal(HD_FIGHTER_KEYS.yuefei.length,8);assert.equal(HD_FIGHTER_KEYS.lubu.length,7);
   for(const key of Object.keys(HD_FILES)){
-    const png=readFileSync(new URL(`../assets/${ASSET_FILES[key]}.png`,import.meta.url)),layout=HD_LAYOUT[key];
+    const { SPRITE_LAYOUT } = await import('../sprite-layout.js');
+    const png=readFileSync(new URL(`../assets/${ASSET_FILES[key]}.png`,import.meta.url)),layout=SPRITE_LAYOUT[key];
     assert.equal(png[25],6,key);assert.equal(png.readUInt32BE(16)/3,512,key);assert.equal(png.readUInt32BE(20)/2,512,key);
     assert.equal(layout.frames.flat().length,6,key);
     for(let row=0;row<2;row++)for(let frame=0;frame<3;frame++){
@@ -906,4 +908,28 @@ test('Yue Fei uses the corrected HD model for support, movement, four attacks, s
   }
   f.action=null;f.chain=0;f.cooldown=0;game.command(0,'skill');assert.equal(animationFor(f).sheet,'yueHdSkill');
   f.action=null;f.meter=100;game.command(0,'ultimate');assert.equal(animationFor(f).sheet,'yueHdUltimate');
+});
+
+test('all 24 fighters use distinct optimized original portraits instead of package photographs',async()=>{
+  const {readFileSync,statSync}=await import('node:fs');const paths=new Set();
+  for(const [id,c] of Object.entries(CHARACTERS)){
+    assert.equal(c.boxart,`assets/portraits/v17/${id}.webp`);paths.add(c.boxart);
+    const path=new URL(`../${c.boxart}`,import.meta.url),bytes=readFileSync(path);
+    assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
+    assert.ok(statSync(path).size<700000,`${id} portrait exceeds download budget`);
+  }
+  assert.equal(paths.size,24);
+});
+
+test('Guan Yu HD preserves visible whole-body crops, six-frame motions and mounted ultimate routing',async()=>{
+  const {SPRITE_LAYOUT}=await import('../sprite-layout.js');const game=duel({player:'guanyu'}),f=game.fighters[0];
+  assert.equal(animationFor(f).sheet,'guanHdSupport');f.block=true;assert.equal(animationFor(f).frame,1);f.block=false;f.stun=.2;assert.equal(animationFor(f).frame,2);f.stun=0;
+  for(const vy of [100,-100]){f.y=20;f.vy=vy;const pose=animationFor(f);assert.equal(pose.row*3+pose.frame,vy>0?3:4);}f.y=0;
+  f.moving=1;const run=new Set();for(let i=0;i<6;i++){f.moveTime=(i+.25)/12;const pose=animationFor(f);assert.equal(pose.sheet,'guanHdRun');run.add(`${pose.row}:${pose.frame}`);}assert.equal(run.size,6);f.moving=0;
+  for(let step=1;step<=4;step++){
+    f.action=null;game.command(0,'light');const frames=new Set();
+    for(let i=0;i<6;i++){f.action.elapsed=i<3?f.action.windup*(i+.25)/3:f.action.windup+(f.action.duration-f.action.windup)*(i-3+.25)/3;const pose=animationFor(f);assert.equal(pose.sheet,`guanHdMelee${step}`);frames.add(`${pose.row}:${pose.frame}`);const layout=SPRITE_LAYOUT[pose.sheet],[top,end,ground]=layout.frames[pose.row][pose.frame];assert.ok(top<ground&&ground<=end);assert.equal(layout.width/3,512);}
+    assert.equal(frames.size,6);
+  }
+  f.action=null;f.buffered=[];f.cooldown=0;game.command(0,'skill');assert.equal(animationFor(f).sheet,'guanHdSkill');f.action=null;f.meter=100;game.command(0,'ultimate');assert.equal(animationFor(f).mounted,true);assert.equal(animationFor(f).sheet,'guanyuAnimation');
 });

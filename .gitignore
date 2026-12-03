@@ -11,3 +11,6 @@ mockups/
 deploy/vercel/public/
 
 .playwright-mcp/
+
+# Full-size generation intermediates; optimized portraits ship as WebP.
+assets/portraits/v17/*.png

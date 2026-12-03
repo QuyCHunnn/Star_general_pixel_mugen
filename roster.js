@@ -1,6 +1,6 @@
-import { HD_FILES } from './hd-roster.js?v=solo16';
-import { COMBO_FILES } from './combo-data.js?v=solo16';
-import { EXTENDED_CHARACTERS } from './extended-roster.js?v=solo16';
+import { HD_FILES } from './hd-roster.js?v=art17';
+import { COMBO_FILES } from './combo-data.js?v=art17';
+import { EXTENDED_CHARACTERS } from './extended-roster.js?v=art17';
 export const CHARACTERS = {
   lubu: { name: 'Lữ Bố', title: 'Phá Quân · MNQ-XH05', color: '#d984ff', skill: 'Xuyên Vân Tiễn', ultimate: 'Chiến Thần Giáng Thế',
     boxart: 'assets/boxart/lubu-user-v2.png', artPosition: '50% 50%', model: 'MNQ-XH05', style: 'Kích & cung', hp: 1000, speed: 265, damage: 1, reach: 0, cooldown: 3, ultimateDuration: 8,
@@ -37,6 +37,12 @@ export const CHARACTERS = {
 export const UPCOMING_CHARACTERS = [];
 export const isMounted = f => Boolean(CHARACTERS[f.id].mountedUltimate && f.ultimate > 0);
 
+// Bespoke in-game portraits. Product photographs remain local design references only.
+for (const [id, character] of Object.entries(CHARACTERS)) {
+  character.boxart = `assets/portraits/v17/${id}.webp`;
+  character.artPosition = '50% 42%';
+}
+
 export const ASSET_FILES = {
   machaoGallop:'animation/ultimates/machao-gallop-v14', machaoCharge:'animation/ultimates/machao-charge-v14',
   lubuGodBow:'animation/ultimates/lubu-bow-v14', lubuSummon:'animation/ultimates/lubu-summon-v14', lubuGallop:'animation/ultimates/lubu-gallop-v14',
@@ -54,4 +60,7 @@ export const ASSET_FILES = {
   newUltimates: 'animation/new-ultimates-v1',
   ...Object.fromEntries(Object.keys(EXTENDED_CHARACTERS).map(id => [`${id}Animation`, `animation/${id}-v10`])),
   ...HD_FILES,
+  nezhaAnimation:'animation/hd-v17/nezha-base',
+  yueHdHeavy:'animation/hd-v17/yuefei-heavy',
+  yueHdUltimate:'animation/hd-v17/yuefei-ultimate',
 };

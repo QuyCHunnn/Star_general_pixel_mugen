@@ -1,10 +1,10 @@
-import { DIFFICULTIES } from './solo-content.js?v=solo16';
+import { DIFFICULTIES } from './solo-content.js?v=art17';
 export const WIDTH = 1280, HEIGHT = 720, FLOOR = 606;
 export const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-import { CHARACTERS, isMounted } from './roster.js?v=solo16';
-import { COMBO_NAMES } from './combo-data.js?v=solo16';
-import { muzzleOffset } from './animation.js?v=solo16';
-import { ULTIMATE_INTRO, ultimateSpec, ultimateBusy, ultimateStageName, spearRackOrigin } from './ultimate-data.js?v=solo16';
+import { CHARACTERS, isMounted } from './roster.js?v=art17';
+import { COMBO_NAMES } from './combo-data.js?v=art17';
+import { muzzleOffset } from './animation.js?v=art17';
+import { ULTIMATE_INTRO, ultimateSpec, ultimateBusy, ultimateStageName, spearRackOrigin } from './ultimate-data.js?v=art17';
 export { CHARACTERS };
 const LIGHT_CHAIN = [
   { windup: .12, duration: .32, damage: 48, range: 205, stun: .38, knock: 8, advance: 0 },

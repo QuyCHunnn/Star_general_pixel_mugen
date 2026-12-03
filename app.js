@@ -1,16 +1,16 @@
-import { SoloRun } from './solo.js?v=solo16';
-import { SOLO_MODES, DIFFICULTIES } from './solo-content.js?v=solo16';
-import { createProgressStore, hasAdvanced, progressKey, saveCampaign, saveChallenge, saveRecord } from './solo-progress.js?v=solo16';
-import { createSoloMenu } from './solo-menu.js?v=solo16';
-import { HD_FIGHTER_KEYS } from './hd-roster.js?v=solo16';
-import { ultimateBusy, ultimateSpec } from './ultimate-data.js?v=solo16';
-import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=solo16';
-import { Arena, CHARACTERS, WIDTH, HEIGHT, FLOOR, clamp } from './combat.js?v=solo16';
-import { animationFor, spriteGeometry } from './animation.js?v=solo16';
-import { ASSET_FILES, isMounted } from './roster.js?v=solo16';
-import { fighterGuide } from './fighter-info.js?v=solo16';
-import { STAGES } from './stages.js?v=solo16';
-import { createCharacterSelect, paintPortrait } from './selection.js?v=solo16';
+import { SoloRun } from './solo.js?v=art17';
+import { SOLO_MODES, DIFFICULTIES } from './solo-content.js?v=art17';
+import { createProgressStore, hasAdvanced, progressKey, saveCampaign, saveChallenge, saveRecord } from './solo-progress.js?v=art17';
+import { createSoloMenu } from './solo-menu.js?v=art17';
+import { HD_FIGHTER_KEYS } from './hd-roster.js?v=art17';
+import { ultimateBusy, ultimateSpec } from './ultimate-data.js?v=art17';
+import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=art17';
+import { Arena, CHARACTERS, WIDTH, HEIGHT, FLOOR, clamp } from './combat.js?v=art17';
+import { animationFor, spriteGeometry } from './animation.js?v=art17';
+import { ASSET_FILES, isMounted } from './roster.js?v=art17';
+import { fighterGuide } from './fighter-info.js?v=art17';
+import { STAGES } from './stages.js?v=art17';
+import { createCharacterSelect, paintPortrait } from './selection.js?v=art17';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d');
@@ -468,8 +468,8 @@ function hud() {
     const left = f.index === 0, info = CHARACTERS[f.id];
     const portraitX = left ? 22 : 1174, startX = left ? 120 : 730;
     polygon([[portraitX, 12], [portraitX + 84, 12], [portraitX + 84, 96], [portraitX, 96]], '#211d29', '#d8b57e', 2);
-    if (images[f.id]) {
-      const image = images[f.id];
+    if (images[`${f.id}Portrait`]) {
+      const image = images[`${f.id}Portrait`];
       ctx.save(); ctx.beginPath(); ctx.rect(portraitX + 3, 15, 78, 78); ctx.clip();
       paintPortrait(ctx, image, f.id, portraitX + 2, 14, 80, !left);
       ctx.restore();
@@ -545,7 +545,7 @@ function render(dt) {
   screenShake = Math.max(0, screenShake - dt * 40);
   if (flash > 0) { ctx.fillStyle = `rgba(255,238,255,${Math.max(0, flash)})`; ctx.fillRect(0, 0, WIDTH, HEIGHT); flash -= dt; }
   hud();
-  drawUltimateIntro(ctx, game, (f,x,y,size)=>paintPortrait(ctx,images[f.id],f.id,x,y,size,Boolean(f.index)));
+  drawUltimateIntro(ctx, game, (f,x,y,size)=>paintPortrait(ctx,images[`${f.id}Portrait`],f.id,x,y,size,Boolean(f.index)));
   if (started && game.phase === 'countdown') {
     const label = game.phaseTime > 1.2 ? `HIỆP ${game.round}` : 'GIAO CHIẾN';
     text(label, 640, 325, 72, '#150d1e', 'center', 'Arial');
@@ -577,11 +577,16 @@ requestAnimationFrame(frame);
 async function load() {
   try {
     const optional = new Set([...Object.values(HD_FIGHTER_KEYS).flat(), 'lubuSummon','lubuGallop','lubuGodBow','machaoGallop','machaoCharge', ...Object.entries(CHARACTERS).flatMap(([id, c]) => [c.atlas, `${id}Combo`, `${id}MountedCombo`]).filter(Boolean)]);
-    await Promise.all(Object.entries({ ...ASSET_FILES, ...Object.fromEntries(Object.entries(STAGES).map(([id, stage]) => [`stage_${id}`, stage.file])) }).filter(([key]) => !optional.has(key)).map(([key, file]) => new Promise((resolve, reject) => {
+    const bootAssets = [
+      ...Object.entries(ASSET_FILES).filter(([key]) => !optional.has(key)).map(([key,file]) => [key,`assets/${file}.png`]),
+      ...Object.entries(STAGES).map(([id,stage]) => [`stage_${id}`,`assets/${stage.file}.png`]),
+      ...Object.entries(CHARACTERS).map(([id,c]) => [`${id}Portrait`,c.boxart]),
+    ];
+    await Promise.all(bootAssets.map(([key, file]) => new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => { images[key] = image; resolve(); };
-      image.onerror = () => reject(new Error(`Không tải được assets/${file}.png`));
-      image.src = `assets/${file}.png`;
+      image.onerror = () => reject(new Error(`Không tải được ${file}`));
+      image.src = file;
     })));
     for (const [id, character] of Object.entries(CHARACTERS)) if (character.atlas) images[id] = images[character.atlas];
     ready = true; $('loading').hidden = true;

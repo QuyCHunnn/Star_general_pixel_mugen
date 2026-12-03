@@ -1,8 +1,9 @@
-import { HD_LAYOUT } from './hd-layout.js?v=solo16';
-import { ULTIMATE_LAYOUT } from './ultimate-layout.js?v=solo16';
-import { COMBO_LAYOUT } from './combo-layout.js?v=solo16';
-import { ZHAO_LAYOUT } from './zhao-layout.js?v=solo16';
-import { EXTENDED_LAYOUT } from './extended-layout.js?v=solo16';
+import { GUAN_LAYOUT } from './guan-layout.js?v=art17';
+import { HD_LAYOUT } from './hd-layout.js?v=art17';
+import { ULTIMATE_LAYOUT } from './ultimate-layout.js?v=art17';
+import { COMBO_LAYOUT } from './combo-layout.js?v=art17';
+import { ZHAO_LAYOUT } from './zhao-layout.js?v=art17';
+import { EXTENDED_LAYOUT } from './extended-layout.js?v=art17';
 // Source-pixel crop boundaries and boot baselines: [top, end, ground].
 export const SPRITE_LAYOUT = {
   ...ULTIMATE_LAYOUT,
@@ -10,6 +11,7 @@ export const SPRITE_LAYOUT = {
   ...EXTENDED_LAYOUT,
   ...ZHAO_LAYOUT,
   ...HD_LAYOUT,
+  ...GUAN_LAYOUT,
   machaoAnimation: { width: 1374, height: 1145, frames: [
     [[0,213,200],[0,212,200],[0,209,190],[0,214,194],[0,215,200],[0,213,200]],
     [[213,426,412],[212,437,412],[209,430,405],[214,417,408],[215,414,406],[213,426,412]],

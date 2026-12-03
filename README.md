@@ -157,3 +157,14 @@ Easy/Normal/Hard change AI reactions and decisions, without hidden health/damage
 `solo-content.js` defines scenarios, goals and AI profiles; `solo.js` tracks encounters and real combat events; `solo-progress.js` validates and persists records. `npm test` runs combat and solo suites. The existing Vercel build automatically includes these modules and `solo.css`.
 
 <img src="screenshots/solo-menu.png" width="720" alt="Single-player mode selection with campaign route, difficulty and personal records">
+
+### Original portraits and sprite repairs v17
+
+All 24 selection cards, large fighter portraits, solo-mode headers, match HUD avatars and ultimate cut-ins now use bespoke illustrated portraits in `assets/portraits/v17/`. Existing local images supplied identity references; no new internet photographs were downloaded. The deployed build contains the new illustrations instead of package/product photographs. WebP quality 90 keeps the complete portrait set around 9 MiB without resizing; raw generation PNGs remain local and ignored by Git.
+
+Guan Yu's on-foot model has seven new 1536×1024 RGBA atlases (42 poses, 512px source cells): support, running, four different melee attacks and crescent skill. The helmet, face and neck are visibly separated from the shoulders. Mounted ultimate art retains its previous frames. Na Zha's base atlas and Yue Fei's heavy/ultimate atlases have corrected transparent backgrounds. Their source crop and boot baselines were recalibrated with `python3 scripts/calibrate_quality_v17.py`, which only reads image alpha and writes layout metadata.
+
+The roster review covered 24 fighters × eight representative states (idle, run, four combo attacks, skill, ultimate), plus runtime PNG transparency and existing frame/grounding regressions. This is not a claim that every existing sprite was redrawn in HD or matches official CAD geometry.
+
+<img src="screenshots/portraits-v17.png" width="720" alt="All 24 fighters with original illustrated selection portraits">
+<img src="screenshots/guanyu-v17.png" width="720" alt="Guan Yu's repaired helmet and sharper on-foot model in battle">
