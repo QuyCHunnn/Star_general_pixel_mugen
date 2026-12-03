@@ -2,6 +2,19 @@
 
 Playable local browser fighter with 24 selectable characters/units: 21 Star General entries and three expanded-line units. Select player and opponent independently, including mirror matches. The complete roster, reference models, stats and abilities are listed in [GAMEPLAY.md](references/roster24/GAMEPLAY.md).
 
+## Screenshots
+
+Actual browser captures from the playable game:
+
+![Desktop character selection screen](screenshots/character-select-desktop.png)
+
+![Ma Chao and Zhao Yun in combat](screenshots/gameplay-ma-chao-ultimate.png)
+
+<details>
+<summary>Mobile character selection</summary>
+<img src="screenshots/character-select-mobile.png" width="320" alt="Character selection screen on a mobile viewport">
+</details>
+
 ## Run
 
 Requires Python 3; no package installation, build step, API key, database or external service.
