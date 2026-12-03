@@ -63,11 +63,11 @@ export function drawUltimateIntro(ctx, game, portrait) {
   ctx.strokeStyle=c.color;ctx.lineWidth=2;line(ctx,[[0,116],[1280,116]]);line(ctx,[[0,278],[1280,278]]);
   ctx.save();ctx.beginPath();ctx.rect(f.index===0?90:970,118,220,158);ctx.clip();
   portrait(f,f.index===0?90:970,112,220);ctx.restore();
-  ctx.textAlign=f.index===0?'left':'right';ctx.fillStyle=c.color;ctx.font='bold 15px Arial';
+  ctx.textAlign=f.index===0?'left':'right';ctx.fillStyle=c.color;ctx.font='bold 15px ArenaSans';
   const x=f.index===0?340:940;
   ctx.fillText(`${c.name.toUpperCase()} · ULTIMATE`,x,152);
-  ctx.fillStyle='#fff3dc';ctx.font='bold 30px Arial';ctx.fillText(c.ultimate.toUpperCase(),x,199,820);
-  ctx.font='14px Arial';ctx.fillStyle='#e1e8f5';ctx.fillText(profile.stages[t<.55?0:1],x,234);
+  ctx.fillStyle='#fff3dc';ctx.font='bold 30px ArenaSans';ctx.fillText(c.ultimate.toUpperCase(),x,199,820);
+  ctx.font='14px ArenaSans';ctx.fillStyle='#e1e8f5';ctx.fillText(profile.stages[t<.55?0:1],x,234);
   ctx.globalAlpha=.18;ctx.strokeStyle=c.color;
   for(let i=0;i<12;i++){const x=side===1?i*131+t*80:1280-i*131-t*80;line(ctx,[[x,124],[x+side*100,270]]);}
   ctx.restore();

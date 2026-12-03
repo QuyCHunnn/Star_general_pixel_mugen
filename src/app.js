@@ -4,7 +4,7 @@ import { createProgressStore, hasAdvanced, progressKey, saveCampaign, saveChalle
 import { createSoloMenu } from './solo-menu.js?v=portrait18';
 import { HD_FIGHTER_KEYS } from './hd-roster.js?v=portrait18';
 import { ultimateBusy, ultimateSpec } from './ultimate-data.js?v=portrait18';
-import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=portrait18';
+import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=font20';
 import { Arena, CHARACTERS, WIDTH, HEIGHT, FLOOR, clamp } from './combat.js?v=portrait18';
 import { animationFor, spriteGeometry } from './animation.js?v=portrait18';
 import { ASSET_FILES, isMounted } from './roster.js?v=portrait18';
@@ -330,7 +330,7 @@ function polygon(points, fill, stroke, line = 2) {
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = line; ctx.stroke(); }
 }
-function text(value, x, y, size = 20, color = '#fff4e4', align = 'left', font = 'Arial') {
+function text(value, x, y, size = 20, color = '#fff4e4', align = 'left', font = 'ArenaSans') {
   ctx.fillStyle = color; ctx.font = `700 ${size}px ${font}`; ctx.textAlign = align;
   ctx.fillText(value, x, y);
 }
@@ -474,7 +474,7 @@ function hud() {
       paintPortrait(ctx, image, f.id, portraitX + 2, 14, 80, !left);
       ctx.restore();
     }
-    text(info.name.toUpperCase(), left ? startX : startX + 430, 32, 23, '#fff3df', left ? 'left' : 'right', 'Arial');
+    text(info.name.toUpperCase(), left ? startX : startX + 430, 32, 23, '#fff3df', left ? 'left' : 'right', 'ArenaSans');
     text(info.title, left ? startX : startX + 430, 49, 10, '#c6b7bf', left ? 'left' : 'right');
     polygon([[startX, 59], [startX + 430, 59], [startX + 419, 85], [startX - 11, 85]], '#27212d', '#e6c18a');
     ctx.save(); ctx.beginPath(); ctx.rect(startX - 6, 63, 432, 18); ctx.clip();
@@ -499,13 +499,13 @@ function hud() {
     if (f.action?.comboStep) text(`${f.action.comboStep}/4 · ${f.action.name}`, left ? 145 : 1135, 137, 13, info.color, left ? 'left' : 'right');
     if (f.combo >= 2 && game.time < f.comboUntil) {
       const x = left ? 245 : 1035;
-      text(`${f.combo}`, x, 217, 68, '#ffe2ac', 'center', 'Arial');
+      text(`${f.combo}`, x, 217, 68, '#ffe2ac', 'center', 'ArenaSans');
       text('HIT COMBO', x, 240, 17, '#fff0db', 'center');
       text(`${f.comboDamage} DAMAGE`, x, 260, 11, info.color, 'center');
     }
   }
   polygon([[579, 0], [701, 0], [685, 96], [595, 96]], '#15101de6', '#d8b57e', 2);
-  text(game.mode === 'training' ? '∞' : String(Math.ceil(game.timer)).padStart(2, '0'), 640, 61, 57, '#fff4e4', 'center', 'Arial');
+  text(game.mode === 'training' ? '∞' : String(Math.ceil(game.timer)).padStart(2, '0'), 640, 61, 57, '#fff4e4', 'center', 'ArenaSans');
   text(`ROUND ${game.round}`, 640, 84, 12, '#e6c18a', 'center');
   text(soloRun ? SOLO_MODES[soloRun.mode].toUpperCase() : game.mode === 'training' ? 'LUYỆN TẬP' : game.mode === 'versus' ? 'PLAYER VS PLAYER' : 'PLAYER VS CPU', 640, 690, 11, '#f3d9b5', 'center');
   text(STAGES[selectedStage].name.toUpperCase(), 640, 707, 9, '#c4b4bc', 'center');
@@ -548,14 +548,14 @@ function render(dt) {
   drawUltimateIntro(ctx, game, (f,x,y,size)=>paintPortrait(ctx,images[`${f.id}Portrait`],f.id,x,y,size,Boolean(f.index)));
   if (started && game.phase === 'countdown') {
     const label = game.phaseTime > 1.2 ? `HIỆP ${game.round}` : 'GIAO CHIẾN';
-    text(label, 640, 325, 72, '#150d1e', 'center', 'Arial');
-    text(label, 637, 321, 72, '#ffebc7', 'center', 'Arial');
+    text(label, 640, 325, 72, '#150d1e', 'center', 'ArenaSans');
+    text(label, 637, 321, 72, '#ffebc7', 'center', 'ArenaSans');
   }
   if (started && game.phase === 'roundOver') {
     const winner = game.winner < 0 ? 'HÒA' : `${CHARACTERS[game.fighters[game.winner].id].name.toUpperCase()} THẮNG`;
     ctx.fillStyle = '#140f1bbd'; ctx.fillRect(0, 270, WIDTH, 130);
-    text(game.timer <= 0 ? 'HẾT GIỜ' : 'K.O.', 640, 318, 45, '#e6c18a', 'center', 'Arial');
-    text(winner, 640, 365, 30, '#fff2dc', 'center', 'Arial');
+    text(game.timer <= 0 ? 'HẾT GIỜ' : 'K.O.', 640, 318, 45, '#e6c18a', 'center', 'ArenaSans');
+    text(winner, 640, 365, 30, '#fff2dc', 'center', 'ArenaSans');
   }
 }
 

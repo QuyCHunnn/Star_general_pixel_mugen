@@ -210,3 +210,9 @@ Replaced black page and selection surfaces with warm light surfaces. Selection b
 - No horizontal overflow at1440,1160,768 or390px. Large portraits remain square, including348px at1440 and166px at390 before the final phone gutter adjustment. Mode dock remains inside phone and short-desktop viewport. Evidence: `images/lobby-desktop.png`, `images/lobby-compact.png`, `images/lobby-mobile.png`.
 - Design skill inspector completed outside sandbox:0FAIL,1WARN (36px game title). Deliberate game-specific allowances: stronger player-selection borders, illustrated blue palette and24 portrait tiles (the dashboard classifier calls these icon chips). Initial sandbox launch failed on Snap Chromium; escalated inspection succeeded. Actual screenshots reviewed separately from measured checks.
 - Existing79 simulation/art/solo tests passed. Final static build:144 files,234.7MiB. Existing combat logic/art retained. No Vercel deployment performed. Reference links and design decisions are in `UI-DIRECTION.md`.
+
+### Vietnamese font consistency v20
+
+- Bundled Noto Sans regular400/bold700 with its SIL OFL license; preloaded local font assets and applied the same family to HTML, radar labels and Canvas text. Disabled font synthesis, replaced900-weight headings with real700 and restored normal tracking/more line height on fighter names. No external font service is required.
+- Chromium CDP confirmed `NotoSans-Bold` as the actual custom font rendering “Lữ Bố” (all5 glyphs), rather than merely a declared CSS family. Both font faces loaded in the standalone build. Checked Lữ Bố, Điển Vi, Tôn Ngộ Không, Ma Lễ Thanh and Động Uyên Chủ at1440px, plus mobile Lữ Bố; names use700weight, normal tracking and no text overflow. Desktop/mobile screenshots refreshed.
+- Existing79 tests passed; standalone static build passed (147 files,235.7MiB), including font binaries and license.

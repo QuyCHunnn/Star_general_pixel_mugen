@@ -26,6 +26,8 @@ const html = readFileSync(join(source, 'index.html'), 'utf8');
 for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
   if (!/^(?:data:|https?:|#|\.\/$)/.test(match[1])) add(match[1].split(/[?#]/)[0]);
 }
+// Ship the bundled font license with the font binaries.
+add('assets/fonts/LICENSE.txt');
 for (const file of Object.values(ASSET_FILES)) add(`assets/${file}.png`);
 for (const character of Object.values(CHARACTERS)) add(character.boxart);
 for (const stage of Object.values(STAGES)) add(`assets/${stage.file}.png`);
