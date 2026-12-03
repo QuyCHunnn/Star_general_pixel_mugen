@@ -1,0 +1,179 @@
+:root{color-scheme:dark;--ground:#111014;--surface:#1e1b20;--ink:#f5eee2;--muted:#b6adb0;--gold:#e6c18a;--purple:#cb73ff;--cyan:#76e7f4;font-family:Arial,Helvetica,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink)}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;color:var(--ink);background:#2a252b;border:1px solid #51454b;padding:11px 16px;cursor:pointer;transition:background .15s,transform .15s}button:hover{background:#44343c}button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:wait}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button.primary{background:var(--gold);color:#21161a;font-weight:700;border-color:var(--gold)}header{max-width:1536px;margin:auto;padding:17px 28px;display:flex;align-items:center;justify-content:space-between;gap:18px}.wordmark{font-family:Arial,Helvetica,sans-serif;font-size:21px;letter-spacing:.04em;color:var(--ink);text-decoration:none;font-weight:bold}.wordmark span{color:var(--gold);font-size:13px;margin-left:6px}.header-actions{display:flex;gap:8px}.header-actions button{font-size:12px;background:transparent;padding:9px 12px}main{max-width:1536px;margin:auto;padding:0 28px}h1,h2,h3,p{margin-top:0}.game-shell{position:relative;overflow:hidden;background:#18151a;aspect-ratio:16/9;width:100%;max-height:calc(100svh - 88px)}canvas{display:block;width:100%;height:100%;object-fit:contain;touch-action:none}.overlay{position:absolute;inset:0;background:rgba(8,7,13,.74);display:flex;align-items:center;justify-content:center;padding:24px}.overlay[hidden]{display:none}.panel{max-width:660px;width:100%;padding:24px 36px;background:#16131a;box-shadow:0 24px 80px #0006}.menu-panel{background:rgba(20,16,25,.96);border-left:3px solid var(--gold);max-width:600px}.eyeline{font-size:11px;color:var(--gold);letter-spacing:.16em;margin-bottom:14px}h1{font:normal 700 clamp(30px,4.2vw,64px)/.98 Arial,Helvetica,sans-serif;margin-bottom:16px}h2{font:700 29px/1.1 Arial,Helvetica,sans-serif}.intro{color:#d8cdd1;line-height:1.5;font-size:15px;margin-bottom:18px}fieldset{border:0;padding:0;margin:0 0 16px}legend{font-size:12px;color:var(--muted);margin-bottom:8px}.choice-row{display:flex;gap:10px}.choice{flex:1;text-align:left;font-family:Arial,Helvetica,sans-serif;font-size:19px;padding:12px}.choice small{display:block;font:11px Arial,sans-serif;color:var(--muted);margin-top:5px}.choice.selected{border-color:var(--gold);background:#41302e}.menu-actions{display:flex;flex-wrap:wrap;gap:8px}.menu-actions button{font-size:12px}.menu-actions .primary{width:100%;font-size:16px}.menu-note{font-size:12px;color:var(--muted);line-height:1.6;margin:14px 0 0}.compact{max-width:430px;text-align:center}.compact button{display:block;width:100%;margin-top:10px}.compact h2{font-size:34px}.compact p{color:var(--muted)}.underbar{display:flex;justify-content:space-between;gap:12px;font-size:12px;padding:12px 0;color:var(--muted)}.underbar p{margin:0;color:var(--gold)}.controls{display:grid;grid-template-columns:1fr 1.2fr 1.2fr;gap:20px;padding:20px 0 24px}.controls h2{font:14px Arial,sans-serif;color:var(--gold);margin-bottom:10px}.controls p{font-size:12px;line-height:2;color:#cbc1c7;margin:0}kbd{display:inline-block;background:#312a32;border:1px solid #554751;padding:1px 5px;font:11px Arial,sans-serif;color:#fff;margin-right:3px;min-width:20px;text-align:center}footer{display:flex;justify-content:space-between;gap:12px;padding:12px 0 18px;color:#968991;font-size:10px}dialog{color:var(--ink);background:#201b23;border:1px solid #67505a;max-width:850px;width:calc(100% - 32px);max-height:85svh;padding:32px;line-height:1.65}dialog::backdrop{background:#000b}dialog h2{padding-right:70px}.dialog-close{float:right;font-size:13px}.moves-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:25px}.moves-grid h3{font:22px Arial,Helvetica,sans-serif;color:var(--gold)}dialog p{font-size:14px}dialog .muted{color:var(--muted);font-size:12px}#touch{display:none;position:absolute;bottom:9%;left:2%;right:2%;justify-content:space-between;pointer-events:none;gap:12px}#touch button{pointer-events:auto;touch-action:none;user-select:none;padding:12px 14px;background:#17111cce;min-width:44px;font-size:12px}.touch-move,.touch-attacks{display:flex;gap:5px;align-items:end}.touch-attacks button:last-child{color:var(--gold)}.game-shell:fullscreen{max-height:none;height:100%;background:#000;display:flex;align-items:center}.game-shell:fullscreen canvas{height:auto;max-height:100vh}.game-shell:fullscreen .overlay{z-index:3}@media(pointer:coarse){#touch{display:flex}}@media(max-width:800px){header{padding:12px 14px;flex-wrap:wrap;gap:10px}.wordmark{font-size:17px}.header-actions{gap:5px;flex-wrap:wrap}.header-actions button{font-size:11px;padding:8px}.header-actions kbd{display:none}main{padding:0 12px}.controls{grid-template-columns:1fr;gap:15px;padding:16px 0}.controls h2{margin-bottom:5px}.underbar{font-size:10px}.underbar span{display:none}footer{flex-direction:column}.panel{padding:18px}.menu-panel h1{font-size:32px}.intro{font-size:12px;margin-bottom:8px}.menu-note{font-size:10px;margin-top:7px}.eyeline{font-size:9px;margin-bottom:9px}.choice{font-size:14px;padding:8px}.choice small{font-size:9px}.choice-row{gap:5px}fieldset{margin-bottom:8px}legend{font-size:10px}.menu-actions button{padding:8px;font-size:10px}.menu-actions .primary{font-size:13px}.overlay{padding:10px}.moves-grid{grid-template-columns:1fr;gap:10px}dialog{padding:20px}#touch button{padding:8px;min-width:36px;min-height:36px;font-size:10px}}@media(max-width:600px){.game-shell{aspect-ratio:auto;height:440px;max-height:none}canvas{object-fit:cover;object-position:center}.menu-panel h1{font-size:38px}.intro{font-size:13px;margin-bottom:15px}.panel{max-width:360px}.menu-actions button{padding:10px}.menu-note{font-size:11px}#touch{bottom:2%;flex-wrap:wrap}.touch-attacks{margin-left:auto}.underbar{line-height:1.5}.compact h2{font-size:27px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Keep the complete arena visible on narrow screens; touch controls use the lower rail. */
+.overlay{z-index:3}#touch{z-index:2}.game-shell:not(.playing) #touch{display:none}
+@media(max-width:600px){canvas{object-fit:contain}.game-shell{height:440px}#touch{bottom:3%}}
+@media(pointer:coarse) and (orientation:landscape){.game-shell{min-height:300px}#touch{bottom:10%}}
+/* Character selection follows the arena's gold/purple/cyan visual language. */
+.game-shell.selecting{min-height:760px;max-height:none}
+.character-select{padding:24px 38px;background:#100d16ed;align-items:stretch}
+.roster-screen{width:100%;max-width:1250px;margin:auto}
+.selection-head{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:16px}
+.selection-head>div>p{font-size:11px;color:var(--gold);letter-spacing:.12em;margin-bottom:7px}
+.selection-head h1{font:normal 700 40px/1.35 Arial,Helvetica,sans-serif;margin:0}
+.selection-head>span{font-size:12px;color:var(--muted)}
+.selection-tabs{display:flex;align-items:center;gap:8px}
+.selection-tabs button{font-size:12px;padding:10px 14px;background:#28212e;border-color:#514150}
+.selection-tabs button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#241622;font-weight:bold}
+#pick-status{font-size:12px;color:#d8c9d2;margin-left:auto}
+.selection-duel{display:grid;grid-template-columns:minmax(0,1fr) 240px minmax(0,1fr);align-items:center;gap:14px;margin-top:6px}
+.fighter-preview{min-width:0;text-align:center;position:relative}
+.fighter-preview>canvas{width:100%;height:310px;object-fit:contain;display:block}
+.fighter-caption>p{font-size:11px;color:var(--muted);margin-bottom:5px}
+.fighter-caption h2{font:700 32px Arial,Helvetica,sans-serif;margin-bottom:5px}
+.player-preview h2{color:var(--purple)}.opponent-preview h2{color:var(--cyan)}
+.fighter-caption .fighter-stats{font-size:12px;color:#eddfd8;margin:9px 0}
+.fighter-caption .fighter-skills{font-size:11px;line-height:1.5;color:var(--gold);max-width:310px;margin:auto}
+.select-center{text-align:center}
+.versus-word{font:normal 700 76px Arial,Helvetica,sans-serif;color:var(--gold);line-height:1;margin:10px 0 16px}
+.select-center>p{font-size:12px;color:#bfb0bb;line-height:1.7}
+.select-center .menu-actions{display:grid;gap:9px}
+.select-center .menu-actions button{width:100%;padding:12px 10px;font-size:12px}
+.select-center .menu-actions .primary{font-size:16px}
+.select-center .selection-keys{font-size:11px;margin:14px 0 0}
+.character-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.fighter-card{position:relative;display:flex;align-items:center;text-align:left;min-width:0;gap:6px;background:#27202c;border:1px solid #514451;padding:5px 10px 5px 0;min-height:93px}
+.fighter-card canvas{width:88px;height:78px;object-fit:contain;flex:none}
+.fighter-card .card-copy{min-width:0;display:flex;flex-direction:column;gap:6px}
+.fighter-card strong{font:700 18px Arial,Helvetica,sans-serif;color:#f5ede2}
+.fighter-card small{font-size:10px;color:var(--muted)}
+.fighter-card .pick-marker{font-size:10px;color:var(--gold);min-height:12px}
+.fighter-card.picked-player{border-left:4px solid var(--purple)}
+.fighter-card.picked-opponent{border-right:4px solid var(--cyan)}
+.fighter-card[aria-pressed=true]{background:#49333d;outline:1px solid var(--gold);outline-offset:0}
+.pick-description{font-size:12px;color:#bfb2bc;text-align:center;line-height:1.5;margin:13px 0 0}
+@media(max-width:1050px){.character-select{padding:22px}.selection-duel{grid-template-columns:minmax(0,1fr) 200px minmax(0,1fr);gap:6px}.fighter-card canvas{width:65px;height:72px}.fighter-card strong{font-size:16px}.fighter-preview>canvas{height:280px}.selection-head h1{font-size:35px}}
+@media(max-width:800px){.game-shell.selecting{height:850px;min-height:850px}.selection-head>span{display:none}.selection-duel{grid-template-columns:1fr 1fr}.select-center{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:16px;margin-top:14px}.versus-word{display:none}.select-center .selection-keys{display:none}.select-center>p{font-size:11px;margin:0}.select-center .menu-actions{grid-template-columns:1fr 1fr}.select-center .menu-actions .primary{grid-column:1/-1}.fighter-preview>canvas{height:240px}.character-grid{margin-top:18px}.fighter-card{padding-right:5px;display:block;text-align:center}.fighter-card canvas{width:100%;height:65px}.fighter-card .card-copy{gap:3px}.fighter-card strong{font-size:16px}#pick-status{font-size:10px}.selection-head{margin-bottom:16px}}
+@media(max-width:500px){.game-shell.selecting{height:880px;min-height:880px}.character-select{padding:16px 12px}.selection-head h1{font-size:30px}.selection-head>div>p{font-size:9px}.selection-tabs{gap:5px;flex-wrap:wrap}.selection-tabs button{font-size:10px;padding:10px 9px;flex:1}#pick-status{flex-basis:100%;text-align:center;margin:5px 0 0}.fighter-preview>canvas{height:190px}.fighter-caption h2{font-size:25px}.fighter-caption>p{font-size:10px}.fighter-caption .fighter-stats{font-size:10px}.fighter-caption .fighter-skills{font-size:10px;line-height:1.5}.select-center{display:block;margin-top:14px}.select-center>p{margin-bottom:10px}.select-center .menu-actions{gap:6px}.select-center .menu-actions button{font-size:10px;padding:11px 5px}.character-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}.fighter-card{display:flex;text-align:left;min-height:83px}.fighter-card canvas{width:60px;height:70px}.fighter-card strong{font-size:16px}.pick-description{font-size:10px;margin-top:12px}}
+.character-select{overflow-y:auto}
+
+/* Leave room for Vietnamese stacked accents at every zoom level. */
+.selection-head h1{line-height:1.35}.fighter-caption h2,.fighter-card strong{line-height:1.35}
+
+/* Roster v7: product artwork leads, with a separate arena strip. */
+.game-shell.selecting{height:auto;min-height:0;aspect-ratio:auto;background:#141416}
+.game-shell.selecting>#game{position:absolute;inset:0;width:100%;height:100%;opacity:.12;object-fit:cover}
+.game-shell.selecting .character-select{position:relative;inset:auto;display:block;padding:28px 36px;background:#111113}
+.roster-screen{max-width:1320px}
+.selection-head{margin-bottom:18px}
+.selection-head h1{font-size:32px;line-height:1.4}
+.selection-head>div>p{font-size:11px;margin-bottom:3px}
+.selection-head>span{font-size:12px;color:#c0b8ae}
+.selection-tabs{padding-bottom:16px;border-bottom:1px solid #343436}
+.selection-tabs button{min-height:44px;background:#242426;border-color:#4b4b4e;font-size:13px}
+.selection-tabs button[aria-pressed=true]{background:#e6c18a;color:#171515;border-color:#e6c18a}
+.selection-duel{display:grid;grid-template-columns:minmax(0,1fr) 230px minmax(0,1fr);gap:26px;margin-top:22px;align-items:center}
+.fighter-preview{min-width:0;text-align:left}
+.fighter-cover{position:relative;height:265px;overflow:hidden;background:#242426}
+.fighter-cover>img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .15s}
+.side-label{position:absolute;left:0;top:0;background:#161617;color:#e6c18a;padding:9px 12px;font-size:11px;font-weight:700}
+.fighter-caption{padding:14px 0 0;position:static;background:none}
+.fighter-caption h2{font-size:28px;line-height:1.4;color:#f5eee4}
+.fighter-caption>p{font-size:12px;color:#bfb9b0}
+.fighter-caption .fighter-stats{font-size:12px;color:#ddd7ce;margin:7px 0}
+.fighter-caption .fighter-skills{max-width:none;text-align:left;font-size:12px;margin:0;color:#e6c18a;line-height:1.5;min-height:36px}
+.select-center{text-align:center;display:block;margin:0}
+.versus-word{font:700 56px/1 Arial,Helvetica,sans-serif;margin:0 0 18px;color:#e6c18a}
+.select-center>p{font-size:12px;line-height:1.7;color:#bfb9b0;margin-bottom:20px}
+.select-center .menu-actions{display:grid;grid-template-columns:1fr;gap:8px}
+.select-center .menu-actions button{font-size:12px;min-height:44px;background:#252527;border-color:#4b4b4e}
+.select-center .menu-actions .primary{font-size:16px;background:#e6c18a;color:#191616;border-color:#e6c18a}
+.select-center .selection-keys{font-size:11px;margin:14px 0 0;display:block}
+.roster-label{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-top:22px;margin-bottom:12px}
+.roster-label h2{font:700 16px/1.4 Arial,Helvetica,sans-serif;margin:0;color:#f3e9dd}
+.roster-label>span{font-size:12px;color:#bfb9b0}
+.character-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
+.fighter-card{position:relative;display:grid;grid-template-columns:110px 1fr;align-items:stretch;gap:0;padding:0;text-align:left;overflow:hidden;min-height:112px;background:#232325;border:1px solid #3c3c3e}
+.fighter-card>img{width:110px;height:112px;object-fit:cover}
+.fighter-card .card-copy{padding:12px 10px;display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
+.fighter-card strong{font:700 18px/1.4 Arial,Helvetica,sans-serif;color:#fff0db}
+.fighter-card small{font-size:11px;color:#bfb9b0}
+.fighter-card .pick-marker{font-size:11px;color:#e6c18a;min-height:15px}
+.fighter-card.picked-player{border-left:1px solid #3c3c3e;border-bottom:3px solid #e6c18a}
+.fighter-card.picked-opponent{border-right:1px solid #3c3c3e}
+.fighter-card[aria-pressed=true]{outline:2px solid #e6c18a;outline-offset:2px;background:#34302a}
+.fighter-card:hover,.stage-card:hover{background:#333335}
+.pick-description{font-size:12px;text-align:left;line-height:1.6;margin:13px 0 0;color:#bfb9b0;min-height:20px}
+.stage-label{margin-top:22px}
+.stage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stage-card{display:grid;grid-template-columns:130px 1fr;min-height:78px;padding:0;text-align:left;background:#232325;border:1px solid #3c3c3e;overflow:hidden}
+.stage-card img{display:block;width:130px;height:80px;object-fit:cover}
+.stage-card>span{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:10px 12px}
+.stage-card strong{font-size:14px;line-height:1.4;color:#f4eadc}
+.stage-card small{font-size:11px;line-height:1.5;color:#bfb9b0}
+.stage-card[aria-pressed=true]{outline:2px solid #e6c18a;outline-offset:2px}
+button:focus-visible{outline:3px solid #fff0cc;outline-offset:4px}
+@media(max-width:1050px){
+ .game-shell.selecting .character-select{padding:24px}.selection-duel{gap:16px;grid-template-columns:minmax(0,1fr) 210px minmax(0,1fr)}
+ .fighter-cover{height:230px}.fighter-card{grid-template-columns:80px 1fr}.fighter-card>img{width:80px}.fighter-card strong{font-size:16px}
+ .stage-card{grid-template-columns:95px 1fr}.stage-card img{width:95px;height:90px}
+}
+@media(max-width:800px){
+ .selection-head h1{font-size:28px}.selection-duel{grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+ .select-center{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-top:0;text-align:left}
+ .versus-word{display:none}.select-center>p{margin:0}.select-center .menu-actions{grid-template-columns:1fr 1fr}.select-center .menu-actions .primary{grid-column:1/-1}.select-center .selection-keys{display:none}
+ .fighter-cover{height:220px}.fighter-caption h2{font-size:24px}.character-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stage-card{grid-template-columns:1fr}.stage-card img{width:100%;height:90px}.stage-card>span{padding:9px}.stage-card small{font-size:11px}
+}
+@media(max-width:500px){
+ .game-shell.selecting .character-select{padding:20px 14px}.selection-head>span{display:none}.selection-head h1{font-size:26px}
+ .selection-tabs{flex-wrap:wrap;gap:7px}.selection-tabs button{font-size:12px;flex:1;padding:10px 6px}#pick-status{font-size:12px;flex-basis:100%;text-align:left;margin:3px 0 0}
+ .fighter-cover{height:190px}.side-label{font-size:9px;padding:7px}.fighter-caption h2{font-size:22px}.fighter-caption .fighter-skills{font-size:11px;min-height:50px}
+ .select-center{display:block}.select-center>p{margin-bottom:12px}.select-center .menu-actions button{font-size:11px}
+ .roster-label>span{font-size:11px;text-align:right;max-width:190px}.fighter-card{grid-template-columns:64px 1fr;min-height:100px}.fighter-card>img{width:64px;height:104px}
+ .fighter-card .card-copy{padding:8px}.fighter-card strong{font-size:16px}.fighter-card small,.fighter-card .pick-marker{font-size:10px}
+ .stage-grid{gap:8px}.stage-card img{height:68px}.stage-card strong{font-size:12px}.stage-card small{font-size:10px}.stage-card>span{padding:8px 6px}
+}
+
+/* Light selection surface over the currently selected battlefield. */
+body{background:#e9e3d7;color:#302d27}
+header{background:#f7f2e8;border-bottom:1px solid #cfc4af}
+.wordmark{color:#302d27}.wordmark span{color:#846122}
+.header-actions button{background:#f7f2e8;color:#40392e;border-color:#b8ac97}
+.header-actions button:disabled{color:#81796c}
+.game-shell.selecting{background:#e9e3d7}
+.game-shell.selecting>#game{opacity:0}
+.game-shell.selecting .character-select{background-color:#e9e3d7;background-image:var(--selection-background);background-size:cover;background-position:center}
+.character-select::before{content:"";position:absolute;inset:0;background:#f8f2e5;opacity:.8;pointer-events:none}
+.character-select .roster-screen{position:relative}
+.selection-head h1,.fighter-caption h2,.roster-label h2{color:#28261f}
+.selection-head>div>p,.selection-head>span,.roster-label>span,#pick-status,.fighter-caption>p,.fighter-caption .fighter-stats,.select-center>p,.pick-description{color:#514736}
+.selection-tabs{border-color:#b7a98e}
+.selection-tabs button{background:#f8f3e9;color:#42392a;border-color:#b7a98e}
+.selection-tabs button[aria-pressed=true]{background:#755123;color:#fff9ed;border-color:#755123}
+.side-label{background:#eee4d2;color:#503b20}
+.fighter-caption .fighter-skills{color:#65481c}
+.versus-word{color:#80551f}
+.select-center .menu-actions button{background:#f7f1e6;color:#443722;border-color:#b8a688}
+.select-center .menu-actions .primary{background:#785225;color:#fff9ed;border-color:#785225}
+.select-center .selection-keys{color:#514736}
+.fighter-card,.stage-card{background:#f7f1e6;border-color:#baa98d}
+.fighter-card strong,.stage-card strong{color:#30281c}
+.fighter-card small,.stage-card small{color:#655842}
+.fighter-card .pick-marker{color:#72501e;font-weight:700}
+.fighter-card:hover,.stage-card:hover{background:#e8dcc4}
+.fighter-card[aria-pressed=true]{background:#e9d9bb;outline-color:#805b28}
+.fighter-card.picked-player{border-left-color:#baa98d;border-bottom-color:#805b28}
+.fighter-card.picked-opponent{border-right-color:#baa98d}
+.stage-card[aria-pressed=true]{background:#e9d9bb;outline-color:#805b28}
+button:focus-visible{outline-color:#754716}
+.underbar,.underbar p,.controls h2,.controls p,footer{color:#544936}
+footer{border-color:#c7baa4}
+
+/* Full roster: keep all fighters accessible without turning the menu into a long page. */
+.roster-filters{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:0 0 16px}
+.roster-filters>div{display:flex;gap:7px;flex-wrap:wrap}
+.roster-filters button{font-size:12px;min-height:44px;padding:10px 12px;background:#f7f1e6;color:#443722;border-color:#b8a688}
+.roster-filters button[aria-pressed=true]{background:#785225;color:#fff9ed}
+.roster-filters label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:#514736}
+.roster-filters input{width:230px;max-width:100%;padding:11px 12px;font:14px Arial,sans-serif;color:#30281c;background:#fffaf1;border:1px solid #b8a688;min-height:44px}
+.character-grid{grid-template-columns:repeat(4,minmax(0,1fr));max-height:376px;overflow-y:auto;padding:4px;scrollbar-color:#a2855b #eee1cb;overscroll-behavior:contain}
+.fighter-card[hidden]{display:none!important}
+.roster-count{font-size:12px;color:#514736;margin:9px 0 0;line-height:1.5}
+@media(max-width:800px){.roster-filters{align-items:stretch;flex-direction:column;gap:10px}.roster-filters label{flex-direction:row;align-items:center}.roster-filters input{flex:1;width:auto;min-width:0}.character-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:350px}}
+@media(max-width:500px){.roster-filters>div{display:grid;grid-template-columns:repeat(3,1fr)}.roster-filters button{font-size:11px;padding:10px 6px}.character-grid{max-height:340px}}
+/* Loading, pause and results share the light interface. */
+.overlay:not(.character-select){background:#e8dfcdbd}
+.overlay .panel{background:#f7f1e6;color:#30281c;border-color:#b8a688}
+.overlay .panel .eyeline{color:#775423}
+.overlay .panel button{background:#e9dcc5;color:#30281c;border-color:#b8a688}
+.overlay .panel .primary{background:#785225;color:#fff9ed}

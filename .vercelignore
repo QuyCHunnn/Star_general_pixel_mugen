@@ -1,0 +1,9 @@
+.git/
+.vercel/
+node_modules/
+.env*
+.taste-skill/
+artifacts/
+mockups/
+**/__pycache__/
+deploy/vercel/public/
