@@ -6,7 +6,7 @@ Game chạy trực tiếp trên trình duyệt. Sau khi được đưa lên Verc
 
 ![Màn hình chọn chiến tướng](docs/images/portrait-size-1160.png)
 
-![Quan Vũ và Triệu Vân trong đấu trường](docs/images/gameplay.png)
+![Lữ Bố và Mã Siêu cùng cưỡi ngựa đối đầu trong đấu trường](docs/images/lubu-vs-machao-mounted.png)
 
 ## Cài và chạy trên máy
 
