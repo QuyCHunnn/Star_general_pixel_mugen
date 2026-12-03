@@ -12,4 +12,4 @@ for key, filename in [('lubuSummon','lubu-summon-v14'), ('lubuGallop','lubu-gall
     layout['size'] = 565
     layouts[key] = layout
     print(key, layout['width'], layout['height'], flush=True)
-(ROOT / 'ultimate-layout.js').write_text('// Whole rider-and-horse source bounds and hoof baselines.\nexport const ULTIMATE_LAYOUT = ' + json.dumps(layouts,separators=(',',':')) + ';\n')
+(ROOT / 'src' / 'ultimate-layout.js').write_text('// Whole rider-and-horse source bounds and hoof baselines.\nexport const ULTIMATE_LAYOUT = ' + json.dumps(layouts,separators=(',',':')) + ';\n')

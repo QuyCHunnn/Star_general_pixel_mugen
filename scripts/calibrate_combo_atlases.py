@@ -53,4 +53,4 @@ for path in sorted((ROOT / 'assets/animation/combos').glob('*-v13.png')):
     except ValueError as error:
         print('REJECT', key, error, flush=True)
 cache_path.write_text(json.dumps(cache, indent=2))
-(ROOT / 'combo-layout.js').write_text('// Alpha-measured whole-body crop regions; artwork untouched.\nexport const COMBO_LAYOUT = ' + json.dumps({key: value['layout'] for key, value in cache.items()}, separators=(',', ':')) + ';\n')
+(ROOT / 'src' / 'combo-layout.js').write_text('// Alpha-measured whole-body crop regions; artwork untouched.\nexport const COMBO_LAYOUT = ' + json.dumps({key: value['layout'] for key, value in cache.items()}, separators=(',', ':')) + ';\n')

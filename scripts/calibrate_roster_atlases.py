@@ -73,6 +73,6 @@ def main():
         lines += ['    ' + json.dumps(row, separators=(',', ':')) + ',' for row in layout['frames']]
         lines.append('  ] },')
     lines.append('};')
-    (ROOT / 'extended-layout.js').write_text('\n'.join(lines) + '\n')
+    (ROOT / 'src' / 'extended-layout.js').write_text('\n'.join(lines) + '\n')
 
 if __name__ == '__main__': main()

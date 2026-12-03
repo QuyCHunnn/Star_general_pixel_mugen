@@ -12,17 +12,17 @@ Mỗi lần push lên nhánh production đã liên kết, Vercel có thể build
 
 ## Nếu muốn chọn riêng folder này
 
-Đặt **Root Directory** thành `deploy/vercel`, Framework **Other**, bật **Include files outside of the Root Directory in the Build Step**. Cấu hình `deploy/vercel/vercel.json` sẽ dùng cùng builder. Builder cần đọc mã game ở gốc repo; không upload riêng folder này mà bỏ mất phần nguồn.
+Đặt **Root Directory** thành `deploy/vercel`, Framework **Other**, bật **Include files outside of the Root Directory in the Build Step**. Cấu hình `deploy/vercel/vercel.json` sẽ dùng cùng builder. Builder cần đọc thư mục `src/` và `assets/` từ repo; không upload riêng folder này mà bỏ mất phần nguồn.
 
 ## Kiểm tra build trên máy
 
 Cần Node.js 22 trở lên; không cần cài npm package.
 
 ```sh
-node deploy/vercel/build.mjs
+npm run build
 python3 -m http.server 8786 --directory deploy/vercel/public
 ```
 
-Mở `http://localhost:8786`. Folder `public/` được sinh tự động, không commit và không chỉnh tay. Builder kiểm tra đủ module JavaScript, CSS, atlas, box art và đấu trường trước khi xuất; chỉ chép tài nguyên chạy game, không chép screenshot, QA, reference HTML hay file phát triển. Mã nguồn game vẫn nằm ở gốc repo, chỉ sửa tại đó rồi build lại.
+Mở `http://localhost:8786`. Folder `public/` được sinh tự động, không commit và không chỉnh tay. Builder kiểm tra đủ module JavaScript, CSS, atlas, portrait và đấu trường trước khi xuất; chỉ chép tài nguyên chạy game, không chép screenshot, QA, reference HTML hay file phát triển. Mã nguồn game nằm trong `src/`, CSS trong `src/styles/`; chỉ sửa nguồn rồi build lại.
 
 Tài liệu Vercel: [Build/output/root directory](https://vercel.com/docs/builds/configure-a-build), [Project configuration](https://vercel.com/docs/project-configuration).

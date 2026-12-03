@@ -195,3 +195,9 @@ Replaced black page and selection surfaces with warm light surfaces. Selection b
 - Added a bespoke Zhao Yun + Bạch Long Mã companion portrait. The original humanoid helmet is retained; the white mechanical horse has a separate head and neck. New versioned WebP path prevents reusing the old cached asset.
 - Real browser checks: square covers approximately 251×251 at1890×796, 257×257 at1160×560, and165×165 at390×844. No horizontal overflow, selection content stays within its shell, correct new horse image decoded and no page errors. Screenshots: `screenshots/portrait-size-1890.png`, `-1160.png`, `-390.png`.
 - 79/79 existing combat/art/solo checks passed; static Vercel build passed (144 files,234.7MiB). No live deployment performed.
+
+### Repository layout and README cleanup
+
+- Root now holds the entry HTML, README and minimal package/deployment configuration. JS moved intact to `src/`, CSS to `src/styles/`, QA to `docs/QA.md`, and screenshots to `docs/images/`. Existing local artwork and references were preserved.
+- Updated HTML paths, static build imports, test imports and all calibration-script output paths. Added `npm run build` as the existing builder's package command. Technical structure/commands are documented separately in `docs/DEVELOPMENT.md`; root README only introduces the game with screenshots and explains local setup/Vercel deployment.
+- 79/79 checks passed after the moves; standalone static build passed (144 files,234.7MiB). Browser opened source and generated deployment independently, decoded all24 selection portraits and completed JJJJ challenge through actual keyboard input on the built copy. No failed requests/page errors in that batch. Current gameplay image captured from the reorganized source in `docs/images/gameplay.png`.

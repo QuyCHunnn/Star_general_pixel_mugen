@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ULTIMATE_INTRO, ultimateSpec } from '../ultimate-data.js';
-import { Arena } from '../combat.js';
-import { animationFor, attackFrame, muzzleOffset, spriteGeometry } from '../animation.js';
-import { CHARACTERS, UPCOMING_CHARACTERS, ASSET_FILES } from '../roster.js';
+import { ULTIMATE_INTRO, ultimateSpec } from '../src/ultimate-data.js';
+import { Arena } from '../src/combat.js';
+import { animationFor, attackFrame, muzzleOffset, spriteGeometry } from '../src/animation.js';
+import { CHARACTERS, UPCOMING_CHARACTERS, ASSET_FILES } from '../src/roster.js';
 
 function advance(game, seconds) { for (let i = 0; i < Math.ceil(seconds * 120); i++) game.step(1 / 120); }
 function duel(options = {}) {
@@ -394,8 +394,8 @@ test('AI can use each of the 24 fighters', () => {
 });
 
 test('new fighter frames keep their measured boot baseline on the floor without neighbouring rows', async () => {
-  const { spriteGeometry } = await import('../animation.js');
-  const { SPRITE_LAYOUT } = await import('../sprite-layout.js');
+  const { spriteGeometry } = await import('../src/animation.js');
+  const { SPRITE_LAYOUT } = await import('../src/sprite-layout.js');
   for (const [sheet, layout] of Object.entries(SPRITE_LAYOUT)) {
     for (let row = 0; row < layout.frames.length; row++) {
       for (let frame = 0; frame < layout.frames[row].length; frame++) {
@@ -505,14 +505,14 @@ test('new projectile bodies start at their muzzle rather than jumping a whole ar
 
 test('all 20 new fighters ship real transparent PNG atlases and calibrated six-by-six layouts', async () => {
   const { readFileSync } = await import('node:fs');
-  const { EXTENDED_LAYOUT } = await import('../extended-layout.js');
+  const { EXTENDED_LAYOUT } = await import('../src/extended-layout.js');
   const fighters = Object.entries(CHARACTERS).filter(([, c]) => c.atlas);
   assert.equal(fighters.length, 20);
   assert.equal(Object.keys(EXTENDED_LAYOUT).length, 20);
   for (const [id, c] of fighters) {
     const png = readFileSync(new URL(`../assets/${ASSET_FILES[c.atlas]}.png`, import.meta.url));
     assert.deepEqual([...png.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10], id);
-    const { SPRITE_LAYOUT } = await import('../sprite-layout.js');
+    const { SPRITE_LAYOUT } = await import('../src/sprite-layout.js');
     const layout = SPRITE_LAYOUT[c.atlas];
     assert.equal(png.readUInt32BE(16), layout.width, `${id} width`);
     assert.equal(png.readUInt32BE(20), layout.height, `${id} height`);
@@ -530,7 +530,7 @@ test('all 20 new fighters ship real transparent PNG atlases and calibrated six-b
 
 test('Zhao Yun high-resolution sheets provide six 512px poses for all eight movement/combat states', async () => {
   const { readFileSync } = await import('node:fs');
-  const { ZHAO_LAYOUT } = await import('../zhao-layout.js');
+  const { ZHAO_LAYOUT } = await import('../src/zhao-layout.js');
   const expected = ['zhaoRun', 'zhaoLight', 'zhaoHeavy', 'zhaoSkill', 'zhaoSupport', 'zhaoGallop', 'zhaoMountedMelee', 'zhaoMountedSkill'];
   assert.deepEqual(Object.keys(ZHAO_LAYOUT), expected);
   for (const key of expected) {
@@ -550,7 +550,7 @@ test('Zhao Yun high-resolution sheets provide six 512px poses for all eight move
 });
 
 test('Zhao dragon release stays aligned with the new foot and mounted source baselines', async () => {
-  const { ZHAO_LAYOUT } = await import('../zhao-layout.js');
+  const { ZHAO_LAYOUT } = await import('../src/zhao-layout.js');
   for (const mounted of [false, true]) for (const face of [-1, 1]) {
     const game = duel({ player: 'zhao' }), f = game.fighters[0];
     f.face = face; f.y = 60; f.ultimate = mounted ? 2 : 0;
@@ -612,7 +612,7 @@ test('J J L buffers one skill, respects cooldown and ends the normal chain', () 
   assert.equal(game.command(0, 'skill'), false);
 });
 
-import { fighterStats, fighterGuide, radarMarkup } from '../fighter-info.js';
+import { fighterStats, fighterGuide, radarMarkup } from '../src/fighter-info.js';
 test('six radar axes and skill descriptions use actual fighter configuration', () => {
   for (const [id, c] of Object.entries(CHARACTERS)) {
     const stats = fighterStats(id), guide = fighterGuide(id);
@@ -628,7 +628,7 @@ test('six radar axes and skill descriptions use actual fighter configuration', (
 });
 
 test('four J attacks select four different drawn clips for every fighter and mount', async () => {
-  const { COMBO_LAYOUT } = await import('../combo-layout.js');
+  const { COMBO_LAYOUT } = await import('../src/combo-layout.js');
   const { readFileSync } = await import('node:fs');
   assert.equal(Object.keys(COMBO_LAYOUT).length, 28);
   for (const [key, layout] of Object.entries(COMBO_LAYOUT)) {
@@ -778,10 +778,10 @@ test('Ma Chao keeps horse and spear inventory when hit; both edge positions rema
 });
 
 test('new ultimate art ships five RGBA HD sheets with grounded whole-body crops', async () => {
-  const { ULTIMATE_LAYOUT }=await import('../ultimate-layout.js');
+  const { ULTIMATE_LAYOUT }=await import('../src/ultimate-layout.js');
   const {readFileSync}=await import('node:fs');
   assert.deepEqual(Object.keys(ULTIMATE_LAYOUT),['lubuSummon','lubuGallop','lubuGodBow','machaoGallop','machaoCharge']);
-  const {SPRITE_LAYOUT}=await import('../sprite-layout.js');
+  const {SPRITE_LAYOUT}=await import('../src/sprite-layout.js');
   for(const key of Object.keys(ULTIMATE_LAYOUT)){
     const layout=SPRITE_LAYOUT[key];
     const png=readFileSync(new URL(`../assets/${ASSET_FILES[key]}.png`,import.meta.url));
@@ -880,12 +880,12 @@ test('melee and projectile finishers cannot launch a living rider off their moun
 });
 
 test('HD registry provides 22 six-pose RGBA clips at 512px per source cell', async () => {
-  const {HD_FILES,HD_FIGHTER_KEYS}=await import('../hd-roster.js');
-  const {HD_LAYOUT}=await import('../hd-layout.js');const {readFileSync}=await import('node:fs');
+  const {HD_FILES,HD_FIGHTER_KEYS}=await import('../src/hd-roster.js');
+  const {HD_LAYOUT}=await import('../src/hd-layout.js');const {readFileSync}=await import('node:fs');
   assert.equal(Object.keys(HD_FILES).length,22);assert.equal(Object.keys(HD_LAYOUT).length,15);
   assert.equal(HD_FIGHTER_KEYS.yuefei.length,8);assert.equal(HD_FIGHTER_KEYS.lubu.length,7);
   for(const key of Object.keys(HD_FILES)){
-    const { SPRITE_LAYOUT } = await import('../sprite-layout.js');
+    const { SPRITE_LAYOUT } = await import('../src/sprite-layout.js');
     const png=readFileSync(new URL(`../assets/${ASSET_FILES[key]}.png`,import.meta.url)),layout=SPRITE_LAYOUT[key];
     assert.equal(png[25],6,key);assert.equal(png.readUInt32BE(16)/3,512,key);assert.equal(png.readUInt32BE(20)/2,512,key);
     assert.equal(layout.frames.flat().length,6,key);
@@ -922,7 +922,7 @@ test('all 24 fighters use distinct optimized original portraits instead of packa
 });
 
 test('Guan Yu HD preserves visible whole-body crops, six-frame motions and mounted ultimate routing',async()=>{
-  const {SPRITE_LAYOUT}=await import('../sprite-layout.js');const game=duel({player:'guanyu'}),f=game.fighters[0];
+  const {SPRITE_LAYOUT}=await import('../src/sprite-layout.js');const game=duel({player:'guanyu'}),f=game.fighters[0];
   assert.equal(animationFor(f).sheet,'guanHdSupport');f.block=true;assert.equal(animationFor(f).frame,1);f.block=false;f.stun=.2;assert.equal(animationFor(f).frame,2);f.stun=0;
   for(const vy of [100,-100]){f.y=20;f.vy=vy;const pose=animationFor(f);assert.equal(pose.row*3+pose.frame,vy>0?3:4);}f.y=0;
   f.moving=1;const run=new Set();for(let i=0;i<6;i++){f.moveTime=(i+.25)/12;const pose=animationFor(f);assert.equal(pose.sheet,'guanHdRun');run.add(`${pose.row}:${pose.frame}`);}assert.equal(run.size,6);f.moving=0;

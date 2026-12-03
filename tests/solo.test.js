@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Arena } from '../combat.js';
-import { CHARACTERS } from '../roster.js';
-import { STAGES } from '../stages.js';
-import { CHALLENGES, campaignFor } from '../solo-content.js';
-import { BattleTracker, SoloRun } from '../solo.js';
-import { createProgressStore, saveCampaign, saveRecord, saveChallenge, hasAdvanced, normalizeProgress, PROGRESS_KEY } from '../solo-progress.js';
+import { Arena } from '../src/combat.js';
+import { CHARACTERS } from '../src/roster.js';
+import { STAGES } from '../src/stages.js';
+import { CHALLENGES, campaignFor } from '../src/solo-content.js';
+import { BattleTracker, SoloRun } from '../src/solo.js';
+import { createProgressStore, saveCampaign, saveRecord, saveChallenge, hasAdvanced, normalizeProgress, PROGRESS_KEY } from '../src/solo-progress.js';
 const storage=()=>{const data=new Map();return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};};
 function tick(game,tracker,seconds){for(let i=0;i<Math.ceil(seconds*120);i++){game.step(1/120);for(const e of game.drainEvents())tracker.observe(e,game);}}
 function combo(commands,{blocked=false,range=175}={}){const game=new Arena({mode:'training'}),tracker=new BattleTracker();tick(game,tracker,2.7);game.fighters[0].x=500;game.fighters[1].x=500+range;if(blocked)game.setInput(1,{block:true});for(const command of commands){game.command(0,command);tick(game,tracker,.4);}tick(game,tracker,.7);return {game,tracker};}

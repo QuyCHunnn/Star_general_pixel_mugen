@@ -20,4 +20,4 @@ for key, layout in layouts.items():
     lines += ['    '+json.dumps(row, separators=(',', ':'))+',' for row in layout['frames']]
     lines.append('  ] },')
 lines.append('};')
-(root / 'zhao-layout.js').write_text('\n'.join(lines)+'\n')
+(root / 'src' / 'zhao-layout.js').write_text('\n'.join(lines)+'\n')

@@ -11,4 +11,4 @@ for name,(key,columns,rows,size) in names.items():
  if warnings: raise ValueError(f'{key}: {warnings}')
  layout['size']=size;layouts[key]=layout
  print(key,layout['width'],layout['height'],flush=True)
-(ROOT/'guan-layout.js').write_text('// Alpha-measured v17 sprite repairs.\nexport const GUAN_LAYOUT = '+json.dumps(layouts,separators=(',',':'))+';\n')
+(ROOT / 'src' / 'guan-layout.js').write_text('// Alpha-measured v17 sprite repairs.\nexport const GUAN_LAYOUT = '+json.dumps(layouts,separators=(',',':'))+';\n')

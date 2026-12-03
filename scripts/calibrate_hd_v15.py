@@ -18,4 +18,4 @@ for file,key in names.items():
     layout['size']=565 if file.startswith('lubu') else 430
     layouts[key]=layout
     print(key,layout['width'],layout['height'],flush=True)
-(ROOT/'hd-layout.js').write_text('// HD v15 whole-body source crops and ground baselines.\nexport const HD_LAYOUT = '+json.dumps(layouts,separators=(',',':'))+';\n')
+(ROOT / 'src' / 'hd-layout.js').write_text('// HD v15 whole-body source crops and ground baselines.\nexport const HD_LAYOUT = '+json.dumps(layouts,separators=(',',':'))+';\n')

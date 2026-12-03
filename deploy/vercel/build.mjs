@@ -5,8 +5,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const directory = dirname(fileURLToPath(import.meta.url));
 const source = resolve(directory, '../..');
 const output = join(directory, 'public');
-const { ASSET_FILES, CHARACTERS } = await import(pathToFileURL(join(source, 'roster.js')));
-const { STAGES } = await import(pathToFileURL(join(source, 'stages.js')));
+const { ASSET_FILES, CHARACTERS } = await import(pathToFileURL(join(source, 'src/roster.js')));
+const { STAGES } = await import(pathToFileURL(join(source, 'src/stages.js')));
 const files = new Set(['index.html']);
 function add(file) {
   const normalized = relative(source, resolve(source, file));
