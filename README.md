@@ -2,7 +2,7 @@
 
 Fan game đối kháng 2D lấy cảm hứng từ các chiến tướng mecha Motor Nuclear. Chọn nhân vật, bước vào đấu trường và chiến đấu bằng những chuỗi đòn, vũ khí cùng tuyệt kỹ riêng.
 
-Game chạy trực tiếp trên trình duyệt. Sau khi được đưa lên Vercel, người chơi chỉ cần mở đường link để chơi.
+Game chạy trực tiếp trên trình duyệt.
 
 ![Màn hình chọn chiến tướng](docs/images/portrait-size-1160.png)
 
@@ -34,10 +34,39 @@ python3 -m http.server 8785 --bind 127.0.0.1
 
 Giữ cửa sổ Terminal chạy trong lúc chơi; nhấn **Ctrl+C** để dừng. Mở qua địa chỉ trên, thay vì nhấp đúp `index.html`.
 
-## Đưa game lên Vercel
+## Điều khiển
 
-1. Trên Vercel, chọn **Add New → Project**, rồi import repo GitHub này.
-2. Giữ **Root Directory** ở thư mục gốc repo và chọn Framework **Other**. File `vercel.json` đã cấu hình lệnh build cùng thư mục xuất bản.
-3. Chọn **Deploy**, chờ build hoàn tất rồi mở URL Vercel được cấp.
+| Thao tác | Người chơi 1 | Người chơi 2 |
+| --- | --- | --- |
+| Di chuyển | A / D | ← / → |
+| Nhảy | W | ↑ |
+| Đỡ đòn khi đứng đất | Giữ S | Giữ ↓ |
+| Đánh thường | J | 1 |
+| Đánh mạnh | K | 2 |
+| Skill | L | 3 |
+| Lướt | I | 4 |
+| Ultimate | U | 5 |
 
-Không cần biến môi trường hay backend. Hướng dẫn thiết lập và kiểm tra bản build nằm trong [hướng dẫn Vercel](deploy/vercel/README.md).
+Người chơi 2 dùng hàng số phía trên hoặc bàn phím số bên phải, trong chế độ **Hai người**. Trên điện thoại, dùng các nút cảm ứng hiện trong trận.
+
+### Nối combo
+
+- **J → J → J → J:** chuỗi bốn đòn; đòn cuối hất văng đối thủ.
+- **J → J → K:** kết thúc sớm bằng trọng kích.
+- **J → J → L:** nối sang skill khi skill đã hồi.
+
+Người chơi 2 dùng **1 → 1 → 1 → 1**, **1 → 1 → 2** hoặc **1 → 1 → 3** tương ứng. Bấm từng nhịp; giữ phím không tự lặp đòn. Đứng đủ gần để các đòn cận chiến trúng đối thủ.
+
+Ultimate cần **100 năng lượng**. Trong **Luyện tập**, năng lượng tự hồi để thử chiêu.
+
+### Phím và nút tiện ích
+
+| Phím / nút | Công dụng |
+| --- | --- |
+| Esc | Tạm dừng / tiếp tục trận |
+| R | Chơi lại trận đang chơi; Survival bắt đầu lượt mới |
+| ? | Mở bảng chiêu thức |
+| Âm thanh | Bật / tắt tiếng ở đầu trang |
+| Toàn màn hình | Phóng game toàn màn hình nếu trình duyệt hỗ trợ |
+
+Trong menu tạm dừng, chọn **Về màn hình đầu** để quay lại màn chọn tướng.
