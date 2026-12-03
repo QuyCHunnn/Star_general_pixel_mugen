@@ -1,6 +1,6 @@
 // Six drawn frames per clip. Attack playback follows simulation time, including hit stop.
-import { CHARACTERS, isMounted } from './roster.js?v=ultimate14final';
-import { SPRITE_LAYOUT } from './sprite-layout.js?v=ultimate14final';
+import { CHARACTERS, isMounted } from './roster.js?v=models15';
+import { SPRITE_LAYOUT } from './sprite-layout.js?v=models15';
 
 export const SPRITE_METRICS = {
   foot: { size: 430, anchorX: .47, anchorY: .94 },
@@ -26,6 +26,10 @@ export function muzzleOffset(f) {
     const layout=SPRITE_LAYOUT.lubuGodBow, baseline=layout.frames[1][0][2];
     return { x:(.76-metrics.anchorX)*metrics.size*f.face, y:((1+.35)*layout.height/2-baseline)/(layout.width/3)*metrics.size };
   }
+  if(f.id==='yuefei'&&SPRITE_LAYOUT.yueHdSkill){
+    const layout=SPRITE_LAYOUT[f.ultCast?'yueHdUltimate':'yueHdSkill'],baseline=layout.frames[1][0][2];
+    return {x:(.73-metrics.anchorX)*metrics.size*f.face,y:((1+.46)*layout.height/2-baseline)/(layout.width/3)*metrics.size};
+  }
   if (f.id === 'zhao') {
     const layout = SPRITE_LAYOUT[mode === 'mounted' ? 'zhaoMountedSkill' : 'zhaoSkill'];
     const baseline = layout.frames[1][0][2]; // release is logical frame 3, row 1 / column 0.
@@ -50,6 +54,27 @@ export function attackFrame(action, character, impact = action.kind === 'skill' 
 }
 
 export function animationFor(f) {
+  const hdPose=(sheet,clip,frame,mounted=false)=>({sheet,clip,mounted,columns:3,rows:2,row:Math.floor(frame/3),frame:frame%3});
+  if(f.id==='yuefei' && SPRITE_LAYOUT.yueHdSupport){
+    if(f.hp<=0||f.stun>0)return hdPose('yueHdSupport','hurt',2);
+    if(f.ultIntro)return hdPose('yueHdUltimate','ultimate',Math.min(2,Math.floor(f.ultIntro.elapsed/f.ultIntro.duration*3)));
+    if(f.ultCast)return hdPose('yueHdUltimate','ultimate',attackFrame({...f.ultCast,kind:'ultimate'},f.id));
+    if(f.block)return hdPose('yueHdSupport','guard',1);
+    if(f.action){
+      const key=f.action.kind==='skill'?'yueHdSkill':f.action.comboStep>=3?`yueHdCombo${f.action.comboStep}`:f.action.comboStep===2||f.action.kind==='heavy'||f.action.kind==='finisher'?'yueHdHeavy':'yueHdLight';
+      return hdPose(key,f.action.comboStep?`combo${f.action.comboStep}`:f.action.kind,attackFrame(f.action,f.id));
+    }
+    if(f.y>0)return hdPose('yueHdSupport','jump',f.vy>=0?3:4);
+    if(f.dash>0||f.moving){
+      const phase=Math.floor((f.dash>0?.2-f.dash:f.moveTime)*(f.dash>0?30:12))%6;
+      return hdPose('yueHdRun',f.dash>0?'dash':'run',f.moving*f.face<0?(6-phase)%6:phase);
+    }
+    return hdPose('yueHdSupport','idle',0);
+  }
+  if(f.id==='lubu'&&isMounted(f)&&SPRITE_LAYOUT.lubuHdMelee1&&f.action&&!f.ultIntro){
+    const key=f.action.kind==='skill'?'lubuGodBow':`lubuHdMelee${f.action.comboStep|| (f.action.kind==='finisher'?4:2)}`;
+    return hdPose(key,f.action.kind,attackFrame(f.action,f.id,3),true);
+  }
   const performance = f.ultIntro || f.ultCast;
   if (performance && f.hp > 0) {
     const intro = Boolean(f.ultIntro), cast = f.ultCast;

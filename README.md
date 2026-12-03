@@ -123,10 +123,22 @@ Press **U** with 100 energy (P2: **5**). Training refills energy automatically. 
 
 Lu Bu keeps eight seconds of player-controlled God Mode, immunity, boosted damage and triple arrows. New six-pose HD sheets animate Xích Thố rearing on summon, galloping, and the mounted bow draw/release. His normal four-J combo remains available after the summon.
 
-The other 23 fighters commit to automatic windup/contact/recovery sequences. Each impact follows the drawn contact pose; repeated casts finish with a stronger knockback/launch. Multi-hit finishers deal ×1.6 base damage; the single charged cannon shot keeps its configured damage. Rushes move through space, Wukong changes sides, lightning warns and locks a position, and cannon fire locks its aim during charge. Guard reduces hits to chip; jumping or leaving the warned area can evade attacks. A clean hit interrupts the remaining sequence without refunding energy. Already released projectiles remain active.
+The other 23 fighters commit to automatic windup/contact/recovery sequences. Each impact follows the drawn contact pose; repeated casts finish with a stronger knockback/launch. Multi-hit finishers deal ×1.6 base damage; the single charged cannon shot keeps its configured damage. Rushes move through space, Wukong changes sides, lightning warns and locks a position, and cannon fire locks its aim during charge. Guard reduces hits to chip; jumping or leaving the warned area can evade attacks. A clean hit interrupts unmounted sequences without refunding energy. Living mounted fighters still take damage and react, but keep their mount, remaining ultimate time and pending sequence; finishers do not knock them off. Already released projectiles remain active.
 
 Ma Chao mounts a white/green mechanical horse for **three passes through the opponent and back**, firing **two rear-rack spears per pass**. All six spears are drawn separately and disappear from the rack as they launch. The HUD shows passes and remaining spears. He dismounts after the last pass. At arena edges the route stays inside the playable bounds.
 
 Dian Wei, Cao Ren, Niu Mo Wang, Xiang Yu and Tie Fu Tu now attack as part of their ultimates; their buffs remain for the remaining duration after a completed attack sequence. Their ongoing sequence can still be interrupted.
 
 New artwork: five 1536×1024 transparent atlases in `assets/animation/ultimates/`. Rebuild their crop/baseline metadata with `python3 scripts/calibrate_ultimate_atlases.py`; the script reads alpha only. Combat choreography/specs live in `ultimate-data.js`; Canvas telegraphs, cut-in and impacts live in `ultimate-fx.js`. No additional runtime dependencies.
+
+
+### Model quality and mounted reactions v15
+
+Lu Bu has a redesigned athletic Xích Thố with a proportionate seated rider, red fur-collared cape and separate HD summon, gallop, bow and four melee clips. Yue Fei's helmet, cyan eyes, white/red crest and feather wings were redrawn against the product reference across support, run, four attacks, skill and ultimate. These 15 new RGBA atlases use six 512px source cells each. Source frames for other fighters retain their previous artwork; Canvas now follows screen pixel density (capped at 2×), uses high-quality resampling and modest sprite contrast instead of stretching a low-resolution whole frame on high-DPI displays.
+
+Mounted ultimates now survive incoming hits while the rider is alive: HP decreases, hit reaction pauses casting briefly, and the remaining sequence resumes without discarding the mount or spear inventory. Ultimate time still counts down normally. Grounded riders cannot be launched by normal or ultimate finishers. KO, timeout and round reset end the mounted state. Lu Bu keeps his original God Mode immunity.
+
+The HD registry and measured crops are in `hd-roster.js` and `hd-layout.js`; rebuild metadata using `python3 scripts/calibrate_hd_v15.py` after replacing artwork. PNG pixels are not modified by calibration.
+
+<img src="screenshots/lubu-mounted-hd.png" width="640" alt="Redesigned Lu Bu seated on an athletic mechanical horse">
+<img src="screenshots/yuefei-hd.png" width="640" alt="Yue Fei with corrected white and red helmet and sharper armor">

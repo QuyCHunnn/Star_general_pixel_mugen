@@ -1,9 +1,9 @@
 export const WIDTH = 1280, HEIGHT = 720, FLOOR = 606;
 export const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-import { CHARACTERS, isMounted } from './roster.js?v=ultimate14final';
-import { COMBO_NAMES } from './combo-data.js?v=ultimate14final';
-import { muzzleOffset } from './animation.js?v=ultimate14final';
-import { ULTIMATE_INTRO, ultimateSpec, ultimateBusy, ultimateStageName, spearRackOrigin } from './ultimate-data.js?v=ultimate14final';
+import { CHARACTERS, isMounted } from './roster.js?v=models15';
+import { COMBO_NAMES } from './combo-data.js?v=models15';
+import { muzzleOffset } from './animation.js?v=models15';
+import { ULTIMATE_INTRO, ultimateSpec, ultimateBusy, ultimateStageName, spearRackOrigin } from './ultimate-data.js?v=models15';
 export { CHARACTERS };
 const LIGHT_CHAIN = [
   { windup: .12, duration: .32, damage: 48, range: 205, stun: .38, knock: 8, advance: 0 },
@@ -132,7 +132,7 @@ export class Arena {
       defender.stun = stun;
       defender.action = null; defender.buffered = []; defender.block = false;
       defender.chain = 0; defender.chainUntil = 0;
-      if (defender.id !== 'lubu' && ultimateBusy(defender)) {
+      if ((!isMounted(defender) && ultimateBusy(defender)) || (defender.hp <= 0 && defender.ultimate > 0)) {
         defender.ultCast = null; defender.ultShots = 0; defender.ultSpears = 0; defender.ultimate = 0; defender.ultIntro = null;
         if (this.cinematic?.index === defender.index) this.cinematic = null;
         this.emit('ultimateInterrupted', { index: defender.index });
@@ -190,12 +190,13 @@ export class Arena {
     if ((spec.type !== 'thunder' || Math.abs(other.x - (spec.targetX ?? other.x)) < 90) && Math.abs(other.x - f.x) < (spec.range ?? 205) && Math.abs(other.y - f.y) < (spec.finisher !== undefined ? 95 : 140) &&
         (['area', 'thunder'].includes(spec.type) || (other.x - f.x) * f.face > 0)) {
       const hit = this.hit(f, other, spec.damage, { stun: spec.stun ?? .32, knock: spec.knock ?? 35, finisher:spec.finisher });
-      if (hit === 'hit' && spec.finisher) other.vy = 430;
+      if (hit === 'hit' && spec.finisher && !isMounted(other)) other.vy = 430;
     }
   }
 
   updateUltimate(f, other, dt) {
     if (f.ultimate <= 0) { f.ultCast = null; f.ultShots = 0; return; }
+    if (f.stun > 0) return;
     const spec = ultimateSpec(f.id, CHARACTERS[f.id]);
     f.ultPulse -= dt;
     if (!f.ultCast && f.ultShots > 0 && f.ultPulse <= 0) {
@@ -364,7 +365,7 @@ export class Arena {
             }
           } else if ((other.x - f.x) * f.face > 0 && Math.abs(other.x - f.x) < action.range && Math.abs(other.y - f.y) < 140) {
             this.hit(f, other, action.damage, action);
-            if (action.kind === 'finisher' && other.stun > 0) other.vy = 370;
+            if (action.kind === 'finisher' && other.stun > 0 && !isMounted(other)) other.vy = 370;
           }
         }
         if (action.elapsed >= action.duration) {
@@ -392,7 +393,7 @@ export class Arena {
       if (!p.hit && crosses && Math.abs((FLOOR - target.y - (isMounted(target) ? 280 : 155)) - p.y) < p.radius) {
         const outcome = this.hit(this.fighters[p.owner], target, p.damage, { projectile: true, knock: p.knock, stun: p.stun, finisher:p.finisher });
         if (outcome === 'hit' && p.slow > 0) target.slow = p.slow;
-        if (outcome === 'hit' && p.finisher) target.vy = 360;
+        if (outcome === 'hit' && p.finisher && !isMounted(target)) target.vy = 360;
         p.hit = true;
       }
     }

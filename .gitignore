@@ -9,3 +9,5 @@ __pycache__/
 artifacts/
 mockups/
 deploy/vercel/public/
+
+.playwright-mcp/

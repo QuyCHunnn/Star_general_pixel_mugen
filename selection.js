@@ -1,9 +1,14 @@
-import { CHARACTERS } from './roster.js?v=ultimate14final';
-import { fighterGuide, fighterStats, radarMarkup } from './fighter-info.js?v=ultimate14final';
-import { STAGES } from './stages.js?v=ultimate14final';
+import { CHARACTERS } from './roster.js?v=models15';
+import { fighterGuide, fighterStats, radarMarkup } from './fighter-info.js?v=models15';
+import { STAGES } from './stages.js?v=models15';
 
 export function paintPortrait(ctx, image, id, x, y, size, mirror = false) {
   if (!image) return;
+  if(id==='yuefei'&&image.width/image.height>1.4){
+    const cellW=image.width/3,cellH=image.height/2;
+    ctx.save();ctx.translate(x+(mirror?size:0),y);ctx.scale(mirror?-1:1,1);
+    ctx.drawImage(image,cellW*.52,cellH*.1,cellW*.29,cellH*.29,0,0,size,size);ctx.restore();return;
+  }
   if (CHARACTERS[id].atlas) {
     const cellW = image.width / 6, cellH = image.height / 6;
     ctx.save(); ctx.translate(x + (mirror ? size : 0), y); ctx.scale(mirror ? -1 : 1, 1);

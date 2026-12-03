@@ -1,5 +1,6 @@
-import { COMBO_FILES } from './combo-data.js?v=ultimate14final';
-import { EXTENDED_CHARACTERS } from './extended-roster.js?v=ultimate14final';
+import { HD_FILES } from './hd-roster.js?v=models15';
+import { COMBO_FILES } from './combo-data.js?v=models15';
+import { EXTENDED_CHARACTERS } from './extended-roster.js?v=models15';
 export const CHARACTERS = {
   lubu: { name: 'Lữ Bố', title: 'Phá Quân · MNQ-XH05', color: '#d984ff', skill: 'Xuyên Vân Tiễn', ultimate: 'Chiến Thần Giáng Thế',
     boxart: 'assets/boxart/lubu-user-v2.png', artPosition: '50% 50%', model: 'MNQ-XH05', style: 'Kích & cung', hp: 1000, speed: 265, damage: 1, reach: 0, cooldown: 3, ultimateDuration: 8,
@@ -52,4 +53,5 @@ export const ASSET_FILES = {
   dianweiAnimation: 'animation/dianwei-v1', machaoAnimation: 'animation/machao-v1',
   newUltimates: 'animation/new-ultimates-v1',
   ...Object.fromEntries(Object.keys(EXTENDED_CHARACTERS).map(id => [`${id}Animation`, `animation/${id}-v10`])),
+  ...HD_FILES,
 };

@@ -275,7 +275,7 @@ test('mounted melee, skill, block and hurt all retain a complete rider-and-horse
       } else if (action === 'skill') {
         assert.equal(clip.sheet, 'lubuGodBow');assert.equal(clip.columns,3);assert.equal(clip.rows,2);
       } else {
-        assert.equal(clip.sheet, `${id}MountedAttacks`);
+        assert.equal(clip.sheet, action==='light'?'lubuHdMelee1':'lubuHdMelee2');assert.equal(clip.columns,3);
         assert.equal(clip.rows, 2);
         assert.equal(clip.row, action === 'skill' ? 1 : 0);
       }
@@ -484,10 +484,10 @@ test('Wukong changes sides with a real hit; fortress armor reduces damage withou
 test('every new fighter has dedicated run, attacks, supports and ultimate frames, including mounts', () => {
   for (const [id, c] of Object.entries(CHARACTERS).filter(([, c]) => c.atlas)) {
     const game = duel({ player: id }), f = game.fighters[0];
-    const idle = animationFor(f); assert.equal(idle.sheet, c.atlas); assert.equal(idle.row, 4);
-    f.moving = 1; f.moveTime = .3; assert.equal(animationFor(f).row, 0);
+    const idle = animationFor(f); assert.equal(idle.sheet, id==='yuefei'?'yueHdSupport':c.atlas); assert.equal(idle.row,id==='yuefei'?0:4);
+    f.moving = 1; f.moveTime = .3; assert.equal(animationFor(f).row,id==='yuefei'?1:0);
     f.moving = 0; f.meter = 100; game.command(0, 'ultimate');
-    const ult = animationFor(f); assert.equal(ult.row, 5); assert.equal(Boolean(ult.mounted), Boolean(c.mountedUltimate));
+    const ult = animationFor(f); assert.equal(ult.row,id==='yuefei'?0:5); assert.equal(Boolean(ult.mounted), Boolean(c.mountedUltimate));
   }
 });
 
@@ -646,7 +646,7 @@ test('four J attacks select four different drawn clips for every fighter and mou
       const clip=animationFor(f);
       clips.push(`${clip.sheet}:${clip.row}:${clip.frame}`);
       if (step >= (mounted?2:3)) {
-        assert.equal(clip.sheet, `${id}${mounted?'Mounted':''}Combo`);
+        assert.equal(clip.sheet,id==='yuefei'?`yueHdCombo${step}`:id==='lubu'&&mounted?`lubuHdMelee${step}`:`${id}${mounted?'Mounted':''}Combo`);
         assert.equal(Boolean(clip.mounted), mounted);
         const poses=new Set();
         for (let i=0;i<6;i++) {
@@ -697,8 +697,8 @@ test('all 23 offensive ultimates autonomously wind up, release their configured 
   }
 });
 
-test('an unguarded hit interrupts every offensive ultimate and discards future releases without refund', () => {
-  for(const id of Object.keys(CHARACTERS).filter(id=>id!=='lubu')){
+test('an unguarded hit interrupts unmounted offensive ultimates without refund', () => {
+  for(const id of Object.keys(CHARACTERS).filter(id=>!CHARACTERS[id].mountedUltimate)){
     const game=duel({player:id}),[f,other]=game.fighters;f.meter=100;
     game.command(0,'ultimate');advance(game,ULTIMATE_INTRO+.12);
     assert.ok(f.ultCast && !f.ultCast.triggered,id);
@@ -763,10 +763,10 @@ test('Ma Chao crosses the opponent, reverses direction, and releases exactly six
   }
 });
 
-test('Ma Chao spear inventory clears on interruption and both edge positions remain finite', () => {
+test('Ma Chao keeps horse and spear inventory when hit; both edge positions remain finite', () => {
   const game=duel({player:'machao'}),[f,other]=game.fighters;f.meter=100;
   game.command(0,'ultimate');advance(game,ULTIMATE_INTRO+.12);game.hit(other,f,1);
-  assert.equal(f.ultSpears,0);assert.equal(f.ultimate,0);
+  assert.equal(f.ultSpears,6);assert.ok(f.ultimate>0);assert.ok(f.ultCast);assert.equal(animationFor(f).mounted,true);
   for(const edge of [110,1170]){
     const edgeGame=duel({player:'machao'}),[rider,target]=edgeGame.fighters;
     target.x=edge;rider.x=edge===110?700:500;rider.meter=100;
@@ -780,7 +780,9 @@ test('new ultimate art ships five RGBA HD sheets with grounded whole-body crops'
   const { ULTIMATE_LAYOUT }=await import('../ultimate-layout.js');
   const {readFileSync}=await import('node:fs');
   assert.deepEqual(Object.keys(ULTIMATE_LAYOUT),['lubuSummon','lubuGallop','lubuGodBow','machaoGallop','machaoCharge']);
-  for(const [key,layout] of Object.entries(ULTIMATE_LAYOUT)){
+  const {SPRITE_LAYOUT}=await import('../sprite-layout.js');
+  for(const key of Object.keys(ULTIMATE_LAYOUT)){
+    const layout=SPRITE_LAYOUT[key];
     const png=readFileSync(new URL(`../assets/${ASSET_FILES[key]}.png`,import.meta.url));
     assert.equal(png[25],6);assert.equal(png.readUInt32BE(16),1536);assert.equal(png.readUInt32BE(20),1024);
     assert.equal(layout.frames.flat().length,6);
@@ -844,4 +846,64 @@ test('mounted bow hits at point blank without moving its visible muzzle behind t
     assert.ok(target.hp<target.maxHp,`point blank ${face}`);
     assert.ok(game.events.some(e=>e.type==='projectile'));
   }
+});
+
+test('mounted ultimates take damage but preserve their mount, duration, pending cast and inventory', () => {
+  for(const id of ['zhao','machao','guanyu','whitetiger'])for(const index of [0,1]){
+    const game=duel({player:id,opponent:id}),rider=game.fighters[index],attacker=game.fighters[1-index];
+    rider.meter=100;game.command(index,'ultimate');advance(game,ULTIMATE_INTRO+.12);
+    const duration=rider.ultimate,cast=rider.ultCast,remaining=rider.ultShots,spears=rider.ultSpears,hp=rider.hp;
+    assert.equal(game.hit(attacker,rider,30,{stun:.08,knock:0}),'hit');
+    assert.equal(rider.hp,hp-Math.round(30*CHARACTERS[id].damage),id);assert.equal(rider.ultimate,duration,id);
+    assert.equal(rider.ultCast,cast);assert.equal(rider.ultShots,remaining);assert.equal(rider.ultSpears,spears);
+    assert.equal(animationFor(rider).mounted,true);assert.ok(rider.stun>0);
+    const elapsed=cast.elapsed;game.freeze=0;game.step(1/120);assert.equal(cast.elapsed,elapsed,'hit reaction pauses casting');
+    advance(game,.5);assert.ok(game.events.some(e=>e.type==='ultimateImpact'),`${id} never resumes`);
+    assert.equal(game.events.some(e=>e.type==='ultimateInterrupted'),false,id);
+  }
+});
+
+test('melee and projectile finishers cannot launch a living rider off their mount; KO still ends it', () => {
+  for(const id of ['zhao','machao','guanyu','whitetiger']){
+    const game=duel({opponent:id}),[attacker,rider]=game.fighters;
+    rider.ultimate=5;
+    game.special(attacker,rider,{type:'area',range:400,damage:1,finisher:true,knock:0});
+    assert.equal(rider.vy,0,id);assert.equal(animationFor(rider).mounted,true);
+    game.projectile(attacker,false,0,1,{kind:'arrow',finisher:true,knock:0});advance(game,.1);
+    assert.equal(rider.vy,0,id);assert.equal(animationFor(rider).mounted,true);
+    attacker.chain=3;attacker.chainUntil=game.time+1;game.command(0,'light');advance(game,.35);
+    assert.equal(rider.vy,0,id);assert.equal(animationFor(rider).mounted,true);
+    rider.hp=1;game.hit(attacker,rider,100);assert.equal(rider.hp,0);assert.equal(rider.ultimate,0);
+    assert.equal(rider.ultCast,null);assert.equal(rider.ultShots,0);assert.equal(rider.ultSpears,0);
+  }
+});
+
+test('HD v15 provides 15 six-pose RGBA clips at 512px per source cell', async () => {
+  const {HD_FILES,HD_FIGHTER_KEYS}=await import('../hd-roster.js');
+  const {HD_LAYOUT}=await import('../hd-layout.js');const {readFileSync}=await import('node:fs');
+  assert.equal(Object.keys(HD_FILES).length,15);assert.equal(Object.keys(HD_LAYOUT).length,15);
+  assert.equal(HD_FIGHTER_KEYS.yuefei.length,8);assert.equal(HD_FIGHTER_KEYS.lubu.length,7);
+  for(const key of Object.keys(HD_FILES)){
+    const png=readFileSync(new URL(`../assets/${ASSET_FILES[key]}.png`,import.meta.url)),layout=HD_LAYOUT[key];
+    assert.equal(png[25],6,key);assert.equal(png.readUInt32BE(16)/3,512,key);assert.equal(png.readUInt32BE(20)/2,512,key);
+    assert.equal(layout.frames.flat().length,6,key);
+    for(let row=0;row<2;row++)for(let frame=0;frame<3;frame++){
+      const geometry=spriteGeometry({sheet:key,mounted:key.startsWith('lubu'),columns:3,rows:2,row,frame});
+      const [top,end,ground]=layout.frames[row][frame];
+      assert.ok(Math.abs(geometry.offsetY+(ground-top)/(end-top)*geometry.heightPx)<1e-8,`${key} floats`);
+    }
+  }
+});
+
+test('Yue Fei uses the corrected HD model for support, movement, four attacks, skill and ultimate', () => {
+  const game=duel({player:'yuefei'}),f=game.fighters[0];
+  assert.equal(animationFor(f).sheet,'yueHdSupport');f.block=true;assert.equal(animationFor(f).frame,1);f.block=false;
+  f.stun=.1;assert.equal(animationFor(f).frame,2);f.stun=0;
+  f.y=20;f.vy=100;assert.equal(animationFor(f).row*3+animationFor(f).frame,3);f.vy=-100;assert.equal(animationFor(f).row*3+animationFor(f).frame,4);f.y=0;
+  f.moving=1;const running=new Set();for(let i=0;i<6;i++){f.moveTime=(i+.25)/12;const pose=animationFor(f);running.add(`${pose.row}:${pose.frame}`);assert.equal(pose.sheet,'yueHdRun');}assert.equal(running.size,6);f.moving=0;
+  for(let step=1;step<=4;step++){
+    f.action=null;game.command(0,'light');assert.equal(animationFor(f).sheet,['yueHdLight','yueHdHeavy','yueHdCombo3','yueHdCombo4'][step-1]);
+  }
+  f.action=null;f.chain=0;f.cooldown=0;game.command(0,'skill');assert.equal(animationFor(f).sheet,'yueHdSkill');
+  f.action=null;f.meter=100;game.command(0,'ultimate');assert.equal(animationFor(f).sheet,'yueHdUltimate');
 });

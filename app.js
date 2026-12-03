@@ -1,14 +1,24 @@
-import { ultimateBusy, ultimateSpec } from './ultimate-data.js?v=ultimate14final';
-import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=ultimate14final';
-import { Arena, CHARACTERS, WIDTH, HEIGHT, FLOOR, clamp } from './combat.js?v=ultimate14final';
-import { animationFor, spriteGeometry } from './animation.js?v=ultimate14final';
-import { ASSET_FILES, isMounted } from './roster.js?v=ultimate14final';
-import { fighterGuide } from './fighter-info.js?v=ultimate14final';
-import { STAGES } from './stages.js?v=ultimate14final';
-import { createCharacterSelect, paintPortrait } from './selection.js?v=ultimate14final';
+import { HD_FIGHTER_KEYS } from './hd-roster.js?v=models15';
+import { ultimateBusy, ultimateSpec } from './ultimate-data.js?v=models15';
+import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=models15';
+import { Arena, CHARACTERS, WIDTH, HEIGHT, FLOOR, clamp } from './combat.js?v=models15';
+import { animationFor, spriteGeometry } from './animation.js?v=models15';
+import { ASSET_FILES, isMounted } from './roster.js?v=models15';
+import { fighterGuide } from './fighter-info.js?v=models15';
+import { STAGES } from './stages.js?v=models15';
+import { createCharacterSelect, paintPortrait } from './selection.js?v=models15';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d');
+function resizeCanvas() {
+  const displayWidth=canvas.getBoundingClientRect().width;
+  const scale=Math.min(2,Math.max(1,displayWidth*(window.devicePixelRatio||1)/WIDTH));
+  const width=Math.round(WIDTH*scale),height=Math.round(HEIGHT*scale);
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+}
+new ResizeObserver(resizeCanvas).observe(canvas);
+window.addEventListener('resize',resizeCanvas);
+resizeCanvas();
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const images = {};
 let selectedStage = 'tianmen';
@@ -73,11 +83,11 @@ function clearInput() {
 }
 async function loadFighter(id) {
   const c = CHARACTERS[id];
-  const keys = [c.atlas, `${id}Combo`, `${id}MountedCombo`, ...(id === 'lubu' ? ['lubuSummon','lubuGallop','lubuGodBow'] : id === 'machao' ? ['machaoGallop','machaoCharge'] : [])].filter(key => ASSET_FILES[key] && !images[key]);
+  const keys = [...new Set([...(id === 'yuefei' ? [] : [c.atlas, `${id}Combo`, ...(id === 'lubu' ? [] : [`${id}MountedCombo`])]), ...(HD_FIGHTER_KEYS[id] ?? []), ...(id === 'machao' ? ['machaoGallop','machaoCharge'] : [])])].filter(key => ASSET_FILES[key] && !images[key]);
   if (!keys.length) return;
   if (!fighterLoads.has(id)) fighterLoads.set(id, Promise.all(keys.map(key => new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => { images[key] = image; if (key === c.atlas) images[id] = image; resolve(); };
+    image.onload = () => { images[key] = image; if (key === c.atlas || key === 'yueHdSupport') images[id] = image; resolve(); };
     image.onerror = () => reject(new Error(`Ảnh ${c.name} chưa tải được. Chọn chiến tướng khác hoặc thử lại sau.`));
     image.src = `assets/${ASSET_FILES[key]}.png`;
   }))).finally(() => fighterLoads.delete(id)));
@@ -279,7 +289,7 @@ function sprite(f, alpha = 1, override = null) {
   ctx.translate(f.x, FLOOR - f.y + sway);
   ctx.scale(f.face, 1);
   if (f.hp <= 0) { ctx.rotate(-.8); ctx.globalAlpha *= .6; }
-  if (f.flash > 0) ctx.filter = 'brightness(1.8)';
+  ctx.filter = f.flash > 0 ? 'brightness(1.8) contrast(1.04)' : 'contrast(1.04)';
   ctx.drawImage(image, clip.frame * cellW, top * image.height, cellW, height * image.height,
     -size * anchorX, offsetY, size, heightPx);
   ctx.restore();
@@ -446,6 +456,8 @@ function hud() {
 
 function render(dt) {
   elapsed += dt;
+  ctx.setTransform(canvas.width/WIDTH,0,0,canvas.height/HEIGHT,0,0);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   ctx.save();
   if (!reduceMotion && screenShake > 0) ctx.translate((Math.random() - .5) * screenShake, (Math.random() - .5) * screenShake * .7);
@@ -504,7 +516,7 @@ requestAnimationFrame(frame);
 
 async function load() {
   try {
-    const optional = new Set(['lubuSummon','lubuGallop','lubuGodBow','machaoGallop','machaoCharge', ...Object.entries(CHARACTERS).flatMap(([id, c]) => [c.atlas, `${id}Combo`, `${id}MountedCombo`]).filter(Boolean)]);
+    const optional = new Set([...Object.values(HD_FIGHTER_KEYS).flat(), 'lubuSummon','lubuGallop','lubuGodBow','machaoGallop','machaoCharge', ...Object.entries(CHARACTERS).flatMap(([id, c]) => [c.atlas, `${id}Combo`, `${id}MountedCombo`]).filter(Boolean)]);
     await Promise.all(Object.entries({ ...ASSET_FILES, ...Object.fromEntries(Object.entries(STAGES).map(([id, stage]) => [`stage_${id}`, stage.file])) }).filter(([key]) => !optional.has(key)).map(([key, file]) => new Promise((resolve, reject) => {
       const image = new Image();
       image.onload = () => { images[key] = image; resolve(); };

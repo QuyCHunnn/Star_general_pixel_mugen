@@ -1,6 +1,6 @@
-import { ULTIMATE_INTRO, ULTIMATE_PROFILES, ultimateSpec } from './ultimate-data.js?v=ultimate14final';
-import { CHARACTERS } from './roster.js?v=ultimate14final';
-import { COMBO_NAMES } from './combo-data.js?v=ultimate14final';
+import { ULTIMATE_INTRO, ULTIMATE_PROFILES, ultimateSpec } from './ultimate-data.js?v=models15';
+import { CHARACTERS } from './roster.js?v=models15';
+import { COMBO_NAMES } from './combo-data.js?v=models15';
 
 const axes = [
   ['Sinh lực', c => c.hp, n => `${n} HP`],
@@ -41,7 +41,7 @@ export function fighterGuide(id) {
   const originalSkill = { lubu: 'Bắn một tên · 78 sát thương. Trong God Mode: loạt 3 tên, hồi 1,1 giây.', zhao: 'Phóng long khí · 93 sát thương.', dianwei: 'Lao tới cào · 136 sát thương · tầm 190 px.', machao: 'Phóng lao · 83 sát thương.' };
   return { combo: COMBO_NAMES[id], skill: { name: c.skill, cooldown: c.cooldown, detail: c.combat ? effect(c.combat.skill, c) : originalSkill[id] },
     ultimate: { name: c.ultimate, preview:id === 'lubu' ? 'Triệu hồi Xích Thố · God Mode · tự điều khiển.' : id === 'machao' ? 'Chiến mã xung kích qua lại 3 lượt · phóng 6 thương.' : `${ultimateSpec(id,c).shots} nhịp tuyệt kỹ tự động · đòn cuối hất văng.`, duration: c.ultimateDuration, stages: ULTIMATE_PROFILES[id].stages,
-      detail: `${ULTIMATE_PROFILES[id].detail ?? `${c.mountedUltimate ? id === 'whitetiger' ? 'Cưỡi Tiger Shark. ' : 'Cưỡi Xích Thố. ' : ''}${effect(ultimateSpec(id,c),c,true)}`} Vận sức ${ULTIMATE_INTRO} giây. ${id === 'lubu' ? 'God Mode kéo dài sau triệu hồi.' : 'Tự thi triển; có thể bị ngắt. Đòn cuối tăng lực đẩy' + (ultimateSpec(id,c).shots > 1 ? ' và sát thương ×1,6.' : '.')}` } };
+      detail: `${ULTIMATE_PROFILES[id].detail ?? `${c.mountedUltimate ? id === 'whitetiger' ? 'Cưỡi Tiger Shark. ' : 'Cưỡi Xích Thố. ' : ''}${effect(ultimateSpec(id,c),c,true)}`} Vận sức ${ULTIMATE_INTRO} giây. ${id === 'lubu' ? 'God Mode kéo dài sau triệu hồi.' : `Tự thi triển; ${c.mountedUltimate ? 'giữ trạng thái cưỡi khi trúng đòn' : 'có thể bị ngắt'}. Đòn cuối tăng lực đẩy` + (ultimateSpec(id,c).shots > 1 ? ' và sát thương ×1,6.' : '.')}` } };
 }
 
 export function radarMarkup(id, slot) {
