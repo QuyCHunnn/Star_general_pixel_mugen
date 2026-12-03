@@ -142,3 +142,18 @@ The HD registry and measured crops are in `hd-roster.js` and `hd-layout.js`; reb
 
 <img src="screenshots/lubu-mounted-hd.png" width="640" alt="Redesigned Lu Bu seated on an athletic mechanical horse">
 <img src="screenshots/yuefei-hd.png" width="640" alt="Yue Fei with corrected white and red helmet and sharper armor">
+
+### Single-player journeys v16
+
+Choose a fighter, then **CHƠI ĐƠN**. All 24 fighters and all three arenas remain immediately available.
+
+- **Campaign:** a short original fan scenario for each fighter, three best-of-three matches with different rivals. Each match has two optional goals alongside the win (up to three stars). Goals add score without blocking progression. Checkpoints resume the next uncleared match for that fighter/difficulty; starting a new campaign resets only the active run, preserving personal bests.
+- **Arcade:** five opponents, including a final boss, full health at each new match. Score rewards wins, combos, remaining health and time.
+- **Survival:** one round per opponent, carry health and meter forward, heal 15% of maximum health after a win. AI difficulty increases every three opponents, capped at Hard; every fifth opponent is a boss. A timeout draw ends the run. Restarting during a wave starts a fresh run.
+- **Combo challenges:** four immediate exercises (JJJJ, JJK, JJL and three successful guards). Completing any campaign opens three additional exercises: JJJK, a clean four-hit chain against AI, and ultimate damage against AI. Challenges count actual combat hits/guards rather than key presses. Practice restores health on defeat and supplies energy.
+
+Easy/Normal/Hard change AI reactions and decisions, without hidden health/damage bonuses. Records are per fighter and selected difficulty. Campaign checkpoints, stars, scores and completed exercises use localStorage key `star-general.solo.v1`; they belong to the current browser/site, with no account sync or online leaderboard. Arcade and Survival runs do not resume after reloading. If storage is blocked or corrupt, the UI warns and keeps progress only for the current session; existing corrupt data is preserved.
+
+`solo-content.js` defines scenarios, goals and AI profiles; `solo.js` tracks encounters and real combat events; `solo-progress.js` validates and persists records. `npm test` runs combat and solo suites. The existing Vercel build automatically includes these modules and `solo.css`.
+
+<img src="screenshots/solo-menu.png" width="720" alt="Single-player mode selection with campaign route, difficulty and personal records">

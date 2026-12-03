@@ -1,9 +1,10 @@
+import { DIFFICULTIES } from './solo-content.js?v=solo16';
 export const WIDTH = 1280, HEIGHT = 720, FLOOR = 606;
 export const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-import { CHARACTERS, isMounted } from './roster.js?v=models15';
-import { COMBO_NAMES } from './combo-data.js?v=models15';
-import { muzzleOffset } from './animation.js?v=models15';
-import { ULTIMATE_INTRO, ultimateSpec, ultimateBusy, ultimateStageName, spearRackOrigin } from './ultimate-data.js?v=models15';
+import { CHARACTERS, isMounted } from './roster.js?v=solo16';
+import { COMBO_NAMES } from './combo-data.js?v=solo16';
+import { muzzleOffset } from './animation.js?v=solo16';
+import { ULTIMATE_INTRO, ultimateSpec, ultimateBusy, ultimateStageName, spearRackOrigin } from './ultimate-data.js?v=solo16';
 export { CHARACTERS };
 const LIGHT_CHAIN = [
   { windup: .12, duration: .32, damage: 48, range: 205, stun: .38, knock: 8, advance: 0 },
@@ -27,16 +28,20 @@ function fighter(id, index, meter) {
 }
 
 export class Arena {
-  constructor({ mode = 'ai', player = 'lubu', opponent = player === 'lubu' ? 'zhao' : 'lubu', random = Math.random } = {}) {
+  constructor({ mode = 'ai', player = 'lubu', opponent = player === 'lubu' ? 'zhao' : 'lubu', random = Math.random, difficulty = 'normal', roundsToWin = 2, timeLimit = 99, practice = false, drawIsLoss = false, playerHp = null, playerMeter = null } = {}) {
     if (!Object.hasOwn(CHARACTERS, player)) throw new RangeError('Character is not playable');
     if (!Object.hasOwn(CHARACTERS, opponent)) throw new RangeError('Opponent is not playable');
+    if(!Object.hasOwn(DIFFICULTIES,difficulty))throw new RangeError('Unknown difficulty');
+    if(!Number.isInteger(roundsToWin)||roundsToWin<1||roundsToWin>3)throw new RangeError('Invalid round target');
+    if(!Number.isFinite(timeLimit)||timeLimit<30||timeLimit>180)throw new RangeError('Invalid time limit');
+    this.difficulty=difficulty;this.roundsToWin=roundsToWin;this.timeLimit=timeLimit;this.practice=mode==='training'||practice;this.drawIsLoss=drawIsLoss;
     this.mode = mode;
     this.player = player;
     this.opponent = opponent;
     this.random = random;
     this.time = 0;
     this.round = 1;
-    this.timer = 99;
+    this.timer = timeLimit;
     this.phase = 'countdown';
     this.phaseTime = 2.6;
     this.paused = false;
@@ -45,7 +50,9 @@ export class Arena {
     this.projectiles = [];
     this.events = [];
     this.inputs = [{}, {}];
-    this.fighters = [fighter(player, 0, mode === 'training' ? 100 : 30), fighter(opponent, 1, 30)];
+    this.fighters = [fighter(player, 0, this.practice ? 100 : 30), fighter(opponent, 1, 30)];
+    if(Number.isFinite(playerHp))this.fighters[0].hp=clamp(playerHp,1,this.fighters[0].maxHp);
+    if(Number.isFinite(playerMeter)&&!this.practice)this.fighters[0].meter=clamp(playerMeter,0,100);
     this.winner = null;
   }
 
@@ -114,7 +121,7 @@ export class Arena {
     return true;
   }
 
-  hit(attacker, defender, damage, { stun = .28, knock = 25, projectile = false, unblockable = false, finisher = false } = {}) {
+  hit(attacker, defender, damage, { stun = .28, knock = 25, projectile = false, unblockable = false, finisher = false, source = null } = {}) {
     if (defender.hp <= 0 || this.phase !== 'fight') return 'miss';
     if (defender.id === 'lubu' && defender.ultimate > 0) {
       this.emit('immune', { index: defender.index, x: defender.x, y: FLOOR - 170 - defender.y });
@@ -148,7 +155,7 @@ export class Arena {
     this.freeze = blocked ? .025 : finisher ? .1 : .055;
     this.emit(blocked ? 'block' : 'hit', { index: attacker.index, target: defender.index,
       x: defender.x - attacker.face * 28, y: FLOOR - defender.y - 155,
-      damage: actual, combo: attacker.combo, finisher: finisher || attacker.action?.kind === 'finisher', projectile });
+      damage: actual, combo: attacker.combo, source:source??(attacker.ultCast?'ultimate':attacker.action?.kind??'direct'), comboStep:projectile?0:attacker.action?.comboStep??0, empowered:attacker.ultimate>0, finisher: finisher || attacker.action?.kind === 'finisher', projectile });
     return blocked ? 'block' : 'hit';
   }
 
@@ -165,7 +172,7 @@ export class Arena {
       direction: f.face, sweepX:(originX-f.x)*f.face>0?f.x:originX, speed, damage: damage ?? (dragon ? 93 : f.id === 'machao' ? 88 : 78),
       life: 1.8, dragon, kind: spec.kind ?? (f.id === 'machao' ? 'javelin' : dragon ? 'dragon' : 'arrow'),
       radius: spec.radius ?? 108, stun: spec.stun ?? .28, slow: spec.slow ?? 0, knock: spec.knock ?? 45,
-      ultimate: f.ultimate > 0, finisher: Boolean(spec.finisher), hit: false });
+      ultimate: f.ultimate > 0, source:spec.source??(f.ultCast?'ultimate':f.action?.kind==='skill'?'skill':'projectile'), finisher: Boolean(spec.finisher), hit: false });
     this.emit('projectile', { index: f.index });
   }
 
@@ -247,20 +254,21 @@ export class Arena {
 
   updateAI(dt) {
     if (this.mode !== 'ai') return;
-    const f = this.fighters[1], target = this.fighters[0];
+    const f = this.fighters[1], target = this.fighters[0], ai=DIFFICULTIES[this.difficulty];
     const distance = Math.abs(f.x - target.x);
     const range = 205 + CHARACTERS[f.id].reach;
     f.aiClock -= dt; f.aiBlock = Math.max(0, f.aiBlock - dt);
     const incoming = this.projectiles.some(p => p.owner === 0 && Math.abs(p.x - f.x) < 360 && (f.x - p.x) * p.direction > 0);
     if (f.aiClock <= 0) {
-      f.aiClock = .23 + this.random() * .27;
+      f.aiClock = ai.reaction + this.random() * ai.jitter;
       const roll = this.random();
-      if ((incoming || target.action && distance < 290) && roll < .45) f.aiBlock = .36;
-      else if (f.meter >= 100 && distance < 700) this.command(1, 'ultimate');
+      if(incoming&&roll<ai.evade&&f.dashCooldown<=0&&!f.action)this.command(1,'dash');
+      else if ((incoming || target.action && distance < 290) && roll < ai.guard) f.aiBlock = .36;
+      else if (!this.practice && f.meter >= 100 && distance < 700) this.command(1, 'ultimate');
       else if (distance > range && (f.id !== 'dianwei' || distance < 380) &&
         (!['area', 'rush'].includes(CHARACTERS[f.id].combat?.skill.type) || distance < 380) &&
-        f.cooldown <= 0 && roll < .65) this.command(1, 'skill');
-      else if (distance < range + 30 && roll < .9) this.command(1, roll < .22 ? 'heavy' : 'light');
+        f.cooldown <= 0 && roll < ai.skill) this.command(1, 'skill');
+      else if (distance < range + 30 && roll < ai.attack) this.command(1, roll < ai.heavy ? 'heavy' : 'light');
       else if (distance > 350 && roll < .25) this.command(1, 'dash');
       else if (incoming && roll > .75) this.command(1, 'jump');
       f.aiMove = distance > range - 15 ? Math.sign(target.x - f.x) : distance < 120 ? -Math.sign(target.x - f.x) : 0;
@@ -272,7 +280,7 @@ export class Arena {
     const previous = this.fighters;
     this.fighters = previous.map(f => ({ ...fighter(f.id, f.index, 30), wins: f.wins }));
     this.projectiles = []; this.cinematic = null; this.inputs = [{}, {}]; this.round++;
-    this.timer = 99; this.phase = 'countdown'; this.phaseTime = 2.6;
+    this.timer = this.timeLimit; this.phase = 'countdown'; this.phaseTime = 2.6;
     this.emit('round', { round: this.round });
   }
 
@@ -280,13 +288,21 @@ export class Arena {
     const [a, b] = this.fighters;
     const healthA = a.hp / a.maxHp, healthB = b.hp / b.maxHp;
     this.winner = healthA === healthB ? -1 : healthA > healthB ? 0 : 1;
+    if(this.winner<0&&this.drawIsLoss)this.winner=1;
     if (this.winner >= 0) this.fighters[this.winner].wins++;
     this.projectiles = [];
     this.cinematic = null;
     for (const f of this.fighters) { f.ultCast = null; f.ultIntro = null; f.ultShots = 0; f.ultSpears = 0; f.ultimate = 0; f.mountTime = 0; }
-    this.phase = this.fighters.some(f => f.wins >= 2) ? 'matchOver' : 'roundOver';
+    this.phase = this.fighters.some(f => f.wins >= this.roundsToWin) ? 'matchOver' : 'roundOver';
     this.phaseTime = 2.7;
     this.emit(this.phase, { winner: this.winner, timeout: this.timer <= 0 });
+  }
+
+  finishPractice() {
+    if(!this.practice||this.phase!=='fight')return false;
+    this.winner=0;this.phase='matchOver';this.projectiles=[];this.cinematic=null;
+    for(const f of this.fighters){f.ultCast=null;f.ultIntro=null;f.ultShots=0;f.ultSpears=0;f.ultimate=0;}
+    this.emit('matchOver',{winner:0,challenge:true});return true;
   }
 
   step(dt) {
@@ -311,7 +327,7 @@ export class Arena {
       }
       return;
     }
-    if (this.mode !== 'training') this.timer = Math.max(0, this.timer - dt);
+    if (!this.practice) this.timer = Math.max(0, this.timer - dt);
     this.updateAI(dt);
     if (this.cinematic) return;
     for (const f of this.fighters) {
@@ -338,7 +354,7 @@ export class Arena {
         f.x += f.moving * (isMounted(f) ? 380 : CHARACTERS[f.id].speed * (f.ultimate > 0 ? 1.15 * (CHARACTERS[f.id].combat?.ultimate.speed ?? 1) : 1)) * (f.slow > 0 ? .65 : 1) * dt;
       }
       f.moveTime = f.moving ? f.moveTime + dt : 0;
-      if (this.mode === 'training') {
+      if (this.practice) {
         f.meter = 100;
         if (f.hp <= 0) { f.hp = f.maxHp; f.stun = 0; this.emit('trainingReset', { index: f.index }); }
       }
@@ -391,13 +407,13 @@ export class Arena {
       p.x += p.direction * p.speed * dt; p.y += p.vy * dt; p.life -= dt;
       const crosses = Math.min(start, p.x) - 55 <= target.x && Math.max(start, p.x) + 55 >= target.x;
       if (!p.hit && crosses && Math.abs((FLOOR - target.y - (isMounted(target) ? 280 : 155)) - p.y) < p.radius) {
-        const outcome = this.hit(this.fighters[p.owner], target, p.damage, { projectile: true, knock: p.knock, stun: p.stun, finisher:p.finisher });
+        const outcome = this.hit(this.fighters[p.owner], target, p.damage, { projectile: true, knock: p.knock, stun: p.stun, finisher:p.finisher, source:p.source });
         if (outcome === 'hit' && p.slow > 0) target.slow = p.slow;
         if (outcome === 'hit' && p.finisher && !isMounted(target)) target.vy = 360;
         p.hit = true;
       }
     }
     this.projectiles = this.projectiles.filter(p => !p.hit && p.life > 0 && p.x > -150 && p.x < WIDTH + 150);
-    if (this.mode !== 'training' && (a.hp <= 0 || b.hp <= 0 || this.timer <= 0)) this.endRound();
+    if (!this.practice && (a.hp <= 0 || b.hp <= 0 || this.timer <= 0)) this.endRound();
   }
 }

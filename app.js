@@ -1,12 +1,16 @@
-import { HD_FIGHTER_KEYS } from './hd-roster.js?v=models15';
-import { ultimateBusy, ultimateSpec } from './ultimate-data.js?v=models15';
-import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=models15';
-import { Arena, CHARACTERS, WIDTH, HEIGHT, FLOOR, clamp } from './combat.js?v=models15';
-import { animationFor, spriteGeometry } from './animation.js?v=models15';
-import { ASSET_FILES, isMounted } from './roster.js?v=models15';
-import { fighterGuide } from './fighter-info.js?v=models15';
-import { STAGES } from './stages.js?v=models15';
-import { createCharacterSelect, paintPortrait } from './selection.js?v=models15';
+import { SoloRun } from './solo.js?v=solo16';
+import { SOLO_MODES, DIFFICULTIES } from './solo-content.js?v=solo16';
+import { createProgressStore, hasAdvanced, progressKey, saveCampaign, saveChallenge, saveRecord } from './solo-progress.js?v=solo16';
+import { createSoloMenu } from './solo-menu.js?v=solo16';
+import { HD_FIGHTER_KEYS } from './hd-roster.js?v=solo16';
+import { ultimateBusy, ultimateSpec } from './ultimate-data.js?v=solo16';
+import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=solo16';
+import { Arena, CHARACTERS, WIDTH, HEIGHT, FLOOR, clamp } from './combat.js?v=solo16';
+import { animationFor, spriteGeometry } from './animation.js?v=solo16';
+import { ASSET_FILES, isMounted } from './roster.js?v=solo16';
+import { fighterGuide } from './fighter-info.js?v=solo16';
+import { STAGES } from './stages.js?v=solo16';
+import { createCharacterSelect, paintPortrait } from './selection.js?v=solo16';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d');
@@ -28,7 +32,10 @@ let ultimateImpacts = [];
 let elapsed = 0, lastTime = 0, resultShown = false, soundOn = false, audio = null;
 const held = [{}, {}];
 const fighterLoads = new Map();
-let starting = false;
+let starting = false, soloRun = null, soloHudSignature = '';
+let progressStorage;try{progressStorage=window.localStorage;}catch{}
+const progress=createProgressStore(progressStorage);
+const soloMenu=createSoloMenu({getPlayer:()=>selected,store:progress,onStart:startSolo});
 const selection = createCharacterSelect(images, (player, enemy) => {
   selected = player; opponent = enemy;
   if (!started) game = new Arena({ player, opponent: enemy });
@@ -94,21 +101,24 @@ async function loadFighter(id) {
   await fighterLoads.get(id);
 }
 
-async function begin(mode) {
-  if (starting) return;
+async function begin(mode, session = null) {
+  if (starting) return false;
   starting = true;
-  const player = selected, enemy = opponent;
-  for (const id of ['start', 'training', 'versus']) $(id).disabled = true;
+  const encounter=session?.encounter();
+  const player = session?.player??selected, enemy = encounter?.opponent??opponent;
+  for (const id of ['start', 'training', 'versus', 'solo-launch']) $(id).disabled = true;
   try {
     status('Đang chuẩn bị hai chiến tướng…');
     await Promise.all([loadFighter(player), loadFighter(enemy)]);
-    if (selected !== player || opponent !== enemy) { status('Lựa chọn đã đổi. Chọn chế độ để bắt đầu.'); return; }
-  } catch (error) { status(error.message); return; }
+    if (selected !== player || (!session && opponent !== enemy) || (session && soloRun !== session)) { status('Lựa chọn đã đổi. Chọn chế độ để bắt đầu.'); return false; }
+  } catch (error) { status(error.message); return false; }
   finally {
     starting = false;
-    for (const id of ['start', 'training', 'versus']) $(id).disabled = false;
+    for (const id of ['start', 'training', 'versus', 'solo-launch']) $(id).disabled = false;
   }
-  game = new Arena({ mode, player, opponent: enemy });
+  game = new Arena(encounter?.options??{mode,player,opponent:enemy,difficulty:soloMenu.difficulty});
+  if(session){session.beginBattle();selection.setStage(encounter.stage);if(session.mode==='challenge'){game.fighters[0].x=500;game.fighters[1].x=675;}if(session.mode==='campaign')saveCampaign(progress,session);}
+  soloHudSignature='';$('solo-hud').hidden=!session;
   ultimateImpacts = []; particles = []; slashes = []; trails = []; screenShake = 0; flash = 0;
   started = true; resultShown = false;
   clearInput();
@@ -117,10 +127,44 @@ async function begin(mode) {
   document.querySelector('.game-shell').classList.remove('selecting');
   $('pause').disabled = false;
   status(mode === 'training' ? 'Luyện tập · đầy năng lượng · U để thử ultimate.' : mode === 'versus' ? 'Hai người · P1: WASD / J K L I U · P2: mũi tên / 1 2 3 4 5.' : 'Bạn đấu với máy · J → J → J → J để nối combo.');
-  canvas.focus();
+  canvas.focus();updateSoloHud();return true;
+}
+async function startSolo({mode,player,difficulty,challenge,resume}){
+  const checkpoint=mode==='campaign'&&resume?progress.data.campaigns[progressKey(player,difficulty)]?.active:null;
+  const session=new SoloRun({mode,player,difficulty,challenge,checkpoint,advanced:hasAdvanced(progress.data)});
+  soloRun=session;
+  const ok=await begin(session.encounter().options.mode,session);
+  if(!ok&&soloRun===session)soloRun=null;
+  return {ok,message:$('match-status').textContent};
+}
+function restartCurrent(){
+  if(!soloRun)return begin(game.mode);
+  if(soloRun.result?.won&&!soloRun.result.finished)return continueSolo();
+  if((soloRun.mode==='survival'&&!soloRun.result)||(soloRun.result?.finished&&(soloRun.result.won||soloRun.mode!=='campaign'))){
+    soloRun=new SoloRun({mode:soloRun.mode,player:soloRun.player,difficulty:soloRun.difficulty,challenge:soloRun.challenge?.id,advanced:hasAdvanced(progress.data)});
+  }
+  return begin(soloRun.encounter().options.mode,soloRun);
+}
+function continueSolo(){
+  if(!soloRun)return begin(game.mode);
+  if(soloRun.result?.won&&!soloRun.result.finished)soloRun.advance();
+  else if(soloRun.result?.finished)return restartCurrent();
+  return begin(soloRun.encounter().options.mode,soloRun);
+}
+function updateSoloHud(){
+  if(!soloRun)return;
+  const node=soloRun.encounter(),tracker=soloRun.tracker;
+  $('solo-hud-title').textContent=node.title;
+  const elapsed=soloRun.seconds+(soloRun.result?0:tracker.seconds(game));
+  const meta=`${DIFFICULTIES[game.difficulty].name} · ${soloRun.wins} trận thắng · ${soloRun.score} điểm · ${Math.floor(elapsed)} giây`;
+  if($('solo-hud-meta').textContent!==meta)$('solo-hud-meta').textContent=meta;
+  $('solo-hud-brief').textContent=soloRun.mode==='challenge'?`${soloRun.challenge.keys} · ${node.brief}`:node.brief;
+  const goals=soloRun.mode==='challenge'?[{label:soloRun.challenge.name,current:soloRun.challenge.goal==='guard'?Math.min(3,tracker.blocks):tracker.challengeDone(soloRun.challenge)?1:0,target:soloRun.challenge.goal==='guard'?3:1}]:node.goals.map(g=>({label:g.label,current:Math.min(g.target,tracker.goalValue(g,game)),target:g.target}));
+  const html=goals.map(g=>`<li data-complete="${g.current>=g.target}">${g.label}: ${g.current}/${g.target}</li>`).join('');
+  if(html!==soloHudSignature){$('solo-hud-goals').innerHTML=html;soloHudSignature=html;}
 }
 function menu() {
-  clearInput(); started = false; resultShown = false;
+  clearInput(); started = false; resultShown = false;soloRun=null;$('solo-hud').hidden=true;
   game = new Arena({ player: selected, opponent });
   for (const id of ['pause-screen', 'result']) $(id).hidden = true;
   $('menu').hidden = false; $('pause').disabled = true;
@@ -147,12 +191,12 @@ function press(index, action) {
 
 addEventListener('keydown', e => {
   if (e.code === 'Escape') {
-    if ($('moves').open) return;
+    if ($('moves').open || $('solo-menu').open) return;
     e.preventDefault(); if (!e.repeat) pause(); return;
   }
-  if ($('moves').open || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if ($('solo-menu').open || $('moves').open || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.key === '?' && !e.repeat) { openHelp(); return; }
-  if (e.code === 'KeyR' && started && !e.repeat) { begin(game.mode); return; }
+  if (e.code === 'KeyR' && started && !e.repeat) { restartCurrent(); return; }
   const binding = bindings[e.code];
   if (!binding || !started || game.paused || e.target.tagName === 'BUTTON') return;
   e.preventDefault();
@@ -171,12 +215,14 @@ for (const button of document.querySelectorAll('[data-key]')) {
   });
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(event, () => { delete held[0][button.dataset.key]; });
 }
+$('solo-launch').onclick=()=>soloMenu.open();
 $('start').onclick = () => begin('ai');
 $('training').onclick = () => begin('training');
 $('versus').onclick = () => begin('versus');
 $('pause').onclick = () => pause();
 $('resume').onclick = () => pause(false);
-$('restart').onclick = $('rematch').onclick = () => begin(game.mode);
+$('restart').onclick=restartCurrent;
+$('rematch').onclick=continueSolo;
 $('back').onclick = $('result-back').onclick = menu;
 function openHelp() {
   if (started && !game.paused) pause(true);
@@ -207,6 +253,7 @@ function burst(x, y, color, count = 24, power = 1) {
 function handleEvents() {
   for (const e of game.drainEvents()) {
     const f = game.fighters[e.index];
+    soloRun?.observe(e,game);
     if (e.type === 'hit' || e.type === 'block') {
       burst(e.x, e.y, e.type === 'block' ? '#c1e9ff' : CHARACTERS[f.id].color, e.type === 'block' ? 14 : 32, e.finisher ? 1.5 : 1);
       screenShake = e.finisher ? 12 : e.type === 'block' ? 2 : 6;
@@ -260,6 +307,17 @@ function handleEvents() {
 function showResult() {
   if (resultShown) return;
   resultShown = true;
+  if(soloRun){
+    const unlockedBefore=hasAdvanced(progress.data),result=soloRun.settle(game),mode=soloRun.mode;
+    if(mode==='campaign')saveCampaign(progress,soloRun,result);
+    else if(mode==='challenge')saveChallenge(progress,soloRun,result);
+    else saveRecord(progress,soloRun,result);
+    $('winner').textContent=mode==='challenge'?'Hoàn thành thử thách':result.won?(result.finished?`Hoàn thành ${SOLO_MODES[mode]}`:'Vượt qua đối thủ'):mode==='survival'?`Trụ được ${soloRun.wins} lượt`:'Chưa vượt qua đối thủ';
+    $('result-detail').textContent=`${soloRun.encounter().title} · ${DIFFICULTIES[soloRun.difficulty].name}. ${mode==='challenge'?`${result.seconds.toFixed(1)} giây.`:`${soloRun.wins} trận thắng · ${soloRun.score} điểm.`}${mode==='campaign'&&result.won?` Mục tiêu: ${result.stars}/3.${result.completed.length?` ${result.completed.join('; ')}.`:''}`:''}${mode==='survival'&&result.won?' Tiếp tục với máu còn lại +15% máu tối đa.':''}${!unlockedBefore&&hasAdvanced(progress.data)?' Đã mở ba thử thách nâng cao.':''}${progress.warning?` ${progress.warning}`:''}`;
+    $('rematch').textContent=result.won&&!result.finished?(mode==='survival'?'Lượt tiếp theo':'Trận tiếp theo'):mode==='campaign'&&!result.won?'Thử lại chặng này':'Chơi lại';
+    $('result').hidden=false;clearInput();$('rematch').focus();updateSoloHud();return;
+  }
+  $('rematch').textContent='Tái đấu';
   const winner = game.fighters[game.winner];
   $('winner').textContent = `${CHARACTERS[winner.id].name} chiến thắng`;
   $('result-detail').textContent = `${game.fighters[0].wins} — ${game.fighters[1].wins} · ${game.mode === 'versus' ? 'Đối kháng hai người' : game.winner === 0 ? 'Bạn đã chinh phục đấu trường.' : 'Tái đấu để phục thù.'}`;
@@ -449,7 +507,7 @@ function hud() {
   polygon([[579, 0], [701, 0], [685, 96], [595, 96]], '#15101de6', '#d8b57e', 2);
   text(game.mode === 'training' ? '∞' : String(Math.ceil(game.timer)).padStart(2, '0'), 640, 61, 57, '#fff4e4', 'center', 'Arial');
   text(`ROUND ${game.round}`, 640, 84, 12, '#e6c18a', 'center');
-  text(game.mode === 'training' ? 'LUYỆN TẬP' : game.mode === 'versus' ? 'PLAYER VS PLAYER' : 'PLAYER VS CPU', 640, 690, 11, '#f3d9b5', 'center');
+  text(soloRun ? SOLO_MODES[soloRun.mode].toUpperCase() : game.mode === 'training' ? 'LUYỆN TẬP' : game.mode === 'versus' ? 'PLAYER VS PLAYER' : 'PLAYER VS CPU', 640, 690, 11, '#f3d9b5', 'center');
   text(STAGES[selectedStage].name.toUpperCase(), 640, 707, 9, '#c4b4bc', 'center');
   ctx.restore();
 }
@@ -508,6 +566,8 @@ function frame(timestamp) {
     game.setInput(0, { ...held[0] });
     if (game.mode === 'versus') game.setInput(1, { ...held[1] });
     game.step(dt); handleEvents();
+    if(soloRun?.mode==='challenge'&&game.phase==='fight'&&soloRun.tracker.challengeDone(soloRun.challenge))game.finishPractice();
+    updateSoloHud();
   }
   render(game.paused || $('moves').open ? 0 : dt);
   requestAnimationFrame(frame);
@@ -526,7 +586,7 @@ async function load() {
     for (const [id, character] of Object.entries(CHARACTERS)) if (character.atlas) images[id] = images[character.atlas];
     ready = true; $('loading').hidden = true;
     selection.refresh();
-    for (const id of ['start', 'training', 'versus']) $(id).disabled = false;
+    for (const id of ['start', 'training', 'versus', 'solo-launch']) $(id).disabled = false;
     menu();
   } catch (error) {
     $('load-status').textContent = `${error.message}. Kiểm tra file rồi tải lại trang.`;
@@ -538,7 +598,7 @@ load();
 
 // Read-only browser diagnostics; combat tests use the exported Arena directly.
 window.arenaState = () => ({ ready, started, stage: selectedStage, mode: game.mode, phase: game.phase, paused: game.paused,
-  round: game.round, timer: game.timer, cinematic: game.cinematic ? { ...game.cinematic } : null, projectiles: game.projectiles.length,
+  solo:soloRun?{mode:soloRun.mode,player:soloRun.player,difficulty:soloRun.difficulty,index:soloRun.index,wins:soloRun.wins,score:soloRun.score,challenge:soloRun.challenge?.id??null,goals:soloRun.mode==='challenge'?soloRun.tracker.challengeDone(soloRun.challenge):null}:null, difficulty:game.difficulty, round: game.round, timer: game.timer, cinematic: game.cinematic ? { ...game.cinematic } : null, projectiles: game.projectiles.length,
   shots: game.projectiles.map(p => ({ x: p.x, y: p.y, originX: p.originX, originY: p.originY, delay: p.delay, kind: p.kind })),
   fighters: game.fighters.map(f => ({ id: f.id, x: f.x, y: f.y, hp: f.hp, maxHp: f.maxHp, meter: f.meter,
     action: f.action?.kind ?? null, comboStep: f.action?.comboStep ?? 0, actionName: f.action?.name ?? null, queued: f.buffered.length, combo: f.combo, ultimate: f.ultimate, ultimateShots: f.ultShots, ultimateStep:f.ultStep, ultimateSpears:f.ultSpears, ultimateCast:f.ultCast ? { step:f.ultCast.step, total:f.ultCast.total, name:f.ultCast.name, elapsed:f.ultCast.elapsed, windup:f.ultCast.windup, triggered:f.ultCast.triggered, final:f.ultCast.final, type:f.ultCast.spec.type } : null, wins: f.wins,

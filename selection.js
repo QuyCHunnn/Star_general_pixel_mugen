@@ -1,6 +1,6 @@
-import { CHARACTERS } from './roster.js?v=models15';
-import { fighterGuide, fighterStats, radarMarkup } from './fighter-info.js?v=models15';
-import { STAGES } from './stages.js?v=models15';
+import { CHARACTERS } from './roster.js?v=solo16';
+import { fighterGuide, fighterStats, radarMarkup } from './fighter-info.js?v=solo16';
+import { STAGES } from './stages.js?v=solo16';
 
 export function paintPortrait(ctx, image, id, x, y, size, mirror = false) {
   if (!image) return;
@@ -146,5 +146,5 @@ export function createCharacterSelect(images, onChange, onStageChange) {
   $('slot-opponent').onclick = () => { slot = 'opponent'; refresh(); };
   refresh();
   filterCards();
-  return { refresh };
+  return { refresh, setStage:chooseStage };
 }

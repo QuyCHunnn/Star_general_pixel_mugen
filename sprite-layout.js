@@ -1,8 +1,8 @@
-import { HD_LAYOUT } from './hd-layout.js?v=models15';
-import { ULTIMATE_LAYOUT } from './ultimate-layout.js?v=models15';
-import { COMBO_LAYOUT } from './combo-layout.js?v=models15';
-import { ZHAO_LAYOUT } from './zhao-layout.js?v=models15';
-import { EXTENDED_LAYOUT } from './extended-layout.js?v=models15';
+import { HD_LAYOUT } from './hd-layout.js?v=solo16';
+import { ULTIMATE_LAYOUT } from './ultimate-layout.js?v=solo16';
+import { COMBO_LAYOUT } from './combo-layout.js?v=solo16';
+import { ZHAO_LAYOUT } from './zhao-layout.js?v=solo16';
+import { EXTENDED_LAYOUT } from './extended-layout.js?v=solo16';
 // Source-pixel crop boundaries and boot baselines: [top, end, ground].
 export const SPRITE_LAYOUT = {
   ...ULTIMATE_LAYOUT,

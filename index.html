@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111014"><title>Star General — Đấu trường chiến tướng</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=models15"><link rel="stylesheet" href="arcade.css?v=models15"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111014"><title>Star General — Đấu trường chiến tướng</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=solo16"><link rel="stylesheet" href="arcade.css?v=solo16"><link rel="stylesheet" href="solo.css?v=solo16"></head>
 <body>
 <header><a class="wordmark" href="./">STAR GENERAL <span>ARENA</span></a><div class="header-actions"><button id="sound" aria-pressed="false">Âm thanh: tắt</button><button id="help">Chiêu thức <kbd>?</kbd></button><button id="pause">Tạm dừng <kbd>Esc</kbd></button><button id="fullscreen" aria-label="Bật toàn màn hình">Toàn màn hình</button></div></header>
 <main>
@@ -23,7 +23,7 @@
     <details class="arcade-tools"><summary>Tìm chiến tướng / Lọc dòng</summary><div id="arcade-tools"></div></details>
     <div class="roster-label stage-label"><h2>CHỌN ĐẤU TRƯỜNG</h2><span id="stage-description">Hoàng hôn trên thiên giới</span></div>
     <div id="stage-grid" class="stage-grid" role="group" aria-label="Chọn đấu trường"></div>
-    <div class="arcade-actions"><div class="menu-actions"><button id="start" class="primary" disabled>ĐẤU VỚI MÁY</button><button id="training" disabled>LUYỆN TẬP</button><button id="versus" disabled>HAI NGƯỜI</button></div></div>
+    <div class="arcade-actions"><div class="menu-actions"><button id="solo-launch" class="primary" disabled>CHƠI ĐƠN</button><button id="start" disabled>ĐẤU NHANH</button><button id="training" disabled>LUYỆN TẬP</button><button id="versus" disabled>HAI NGƯỜI</button></div></div>
   </div>
 </div>
 <div id="pause-screen" class="overlay" hidden><div class="panel compact"><p class="eyeline">TẠM DỪNG</p><h2>Giữ nhịp trận đấu.</h2><button id="resume" class="primary">Tiếp tục</button><button id="restart">Chơi lại</button><button id="back">Về màn hình đầu</button></div></div>
@@ -31,9 +31,20 @@
 <div id="touch" aria-label="Điều khiển cảm ứng"><div class="touch-move"><button data-key="left" aria-label="Đi trái">◀</button><button data-key="right" aria-label="Đi phải">▶</button><button data-key="jump">Nhảy</button><button data-key="block">Đỡ</button></div><div class="touch-attacks"><button data-key="light">Đánh</button><button data-key="heavy">Mạnh</button><button data-key="skill">Skill</button><button data-key="dash">Lướt</button><button data-key="ultimate">ULT</button></div></div>
 </section>
 <div class="underbar"><p id="match-status" role="status" aria-live="polite">Sẵn sàng vào trận.</p><span id="arena-location">Thiên môn · Hoàng hôn</span></div>
+<section id="solo-hud" class="solo-hud" hidden aria-label="Tiến trình chơi đơn"><div><strong id="solo-hud-title"></strong><span id="solo-hud-meta"></span></div><p id="solo-hud-brief"></p><ul id="solo-hud-goals" aria-live="polite"></ul></section>
 <section class="controls" aria-label="Hướng dẫn nhanh"><div><h2>Di chuyển</h2><p><kbd>A</kbd> <kbd>D</kbd> Trái / phải <kbd>W</kbd> Nhảy <kbd>S</kbd> Đỡ</p></div><div><h2>Ra đòn</h2><p><kbd>J</kbd> Đánh <kbd>K</kbd> Mạnh <kbd>J J J J</kbd> Liên kích 4 đòn</p></div><div><h2>Khai triển</h2><p><kbd>L</kbd> Skill <kbd>I</kbd> Lướt <kbd>U</kbd> Ultimate khi đầy năng lượng</p></div></section>
 <footer><span>Fan prototype · Sprite 2D và hiệu ứng thời gian thực</span><span>Motor Nuclear character references · Artwork interpreted with AI</span></footer>
 </main>
 <dialog id="moves"><button id="close-help" class="dialog-close" aria-label="Đóng hướng dẫn">Đóng ×</button><h2>Chiêu thức & điều khiển</h2><div class="moves-grid"><section><h3>Lữ Bố · Phá Quân</h3><p><b>J → J → J → J</b> — Liên kích 4 đòn, đòn cuối hất văng.</p><p><b>L — Xuyên Vân Tiễn</b>: bắn cung, hồi 3 giây.</p><p><b>U — Chiến Thần Giáng Thế</b>: triệu hồi Xích Thố, cưỡi ngựa trong 8 giây, miễn sát thương, tăng sát thương và tốc độ. Skill đổi thành loạt tên.</p></section><section><h3>Triệu Vân · Bạch Long</h3><p><b>J → J → J → J</b> — Long thương tứ thức.</p><p><b>L — Long Nha</b>: phóng long khí, hồi 3 giây.</p><p><b>U — Bạch Long Phá Trận</b>: triệu hồi Bạch Long Mã, lao thương 5 nhịp cùng long khí. Có thể đỡ; đối thủ trong God Mode miễn sát thương.</p></section></div><p><b>I</b> lướt về hướng đang di chuyển, hoặc hướng đối thủ khi đứng yên. <b>S</b> đỡ đòn khi chạm đất. <b>W</b> nhảy để né đường tên. Skill và lướt có hồi chiêu.</p><p><b>Người 2:</b> phím mũi tên để di chuyển / nhảy / đỡ; <b>1</b> đánh, <b>2</b> mạnh, <b>3</b> skill, <b>4</b> lướt, <b>5</b> ultimate. Hỗ trợ cả hàng số và numpad.</p><p><b>Luyện tập:</b> AI đứng yên, năng lượng hồi đầy, máu phục hồi khi hạ đối thủ. <b>Esc</b> tạm dừng. <b>R</b> chơi lại. Tab đổi cửa sổ tự tạm dừng.</p><p class="muted">Tạo hình và animation là bản prototype từ ảnh tham chiếu; chưa phải bộ sprite chính thức của Motor Nuclear.</p></dialog>
-<script type="module" src="app.js?v=models15"></script>
+<dialog id="solo-menu" class="solo-dialog" aria-labelledby="solo-title">
+<button id="solo-close" class="dialog-close" aria-label="Đóng chọn chế độ">Đóng ×</button>
+<div class="solo-heading"><img id="solo-art" alt="" width="96" height="112"><div><h2 id="solo-title">Chơi đơn</h2><p>Chọn hành trình. Tướng và đấu trường luôn sẵn sàng.</p></div></div>
+<div id="solo-tabs" class="solo-tabs" role="group" aria-label="Chế độ chơi đơn"></div>
+<label class="solo-difficulty">Độ khó<select id="solo-difficulty"></select></label>
+<section id="solo-description" class="solo-description"></section>
+<p id="solo-records" class="solo-records"></p><p id="solo-storage" class="solo-note" role="status"></p>
+<p id="solo-error" role="alert"></p>
+<div class="solo-dialog-actions"><button id="solo-change">Đổi tướng</button><button id="solo-new" hidden>Chơi lại từ đầu</button><button id="solo-play" class="primary">Bắt đầu</button></div>
+</dialog>
+<script type="module" src="app.js?v=solo16"></script>
 </body></html>
