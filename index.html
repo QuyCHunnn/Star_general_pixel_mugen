@@ -1,29 +1,30 @@
 <!doctype html>
 <html lang="vi">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111014"><title>Star General — Đấu trường chiến tướng</title><link rel="icon" href="data:,"><link rel="stylesheet" href="src/styles/style.css?v=portrait18"><link rel="stylesheet" href="src/styles/arcade.css?v=portrait18"><link rel="stylesheet" href="src/styles/solo.css?v=portrait18"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#111014"><title>Star General — Đấu trường chiến tướng</title><link rel="icon" href="data:,"><link rel="stylesheet" href="src/styles/style.css?v=portrait18"><link rel="stylesheet" href="src/styles/arcade.css?v=lobby19"><link rel="stylesheet" href="src/styles/solo.css?v=lobby19"></head>
 <body>
 <header><a class="wordmark" href="./">STAR GENERAL <span>ARENA</span></a><div class="header-actions"><button id="sound" aria-pressed="false">Âm thanh: tắt</button><button id="help">Chiêu thức <kbd>?</kbd></button><button id="pause">Tạm dừng <kbd>Esc</kbd></button><button id="fullscreen" aria-label="Bật toàn màn hình">Toàn màn hình</button></div></header>
 <main>
-<section class="game-shell" aria-label="Đấu trường 24 chiến tướng" data-ui>
+<section class="game-shell" aria-label="Đấu trường 24 chiến tướng">
 <canvas id="game" width="1280" height="720" tabindex="0" aria-label="Đấu trường. Di chuyển A D, nhảy W, đỡ S, đánh J, đánh mạnh K, skill L, lướt I, ultimate U.">Trình duyệt cần hỗ trợ Canvas để chơi.</canvas>
-<div id="loading" class="overlay"><div class="panel"><p class="eyeline">STAR GENERAL ARENA</p><h1>Đang mở đấu trường…</h1><p id="load-status">Nạp nhân vật và chiến trường.</p></div></div>
+<div id="loading" class="overlay"><div class="panel"><p class="eyeline">STAR GENERAL ARENA</p><h2>Đang mở đấu trường…</h2><p id="load-status">Nạp nhân vật và chiến trường.</p></div></div>
 <div id="menu" class="overlay character-select arcade-select" hidden>
   <div class="roster-screen">
-    <div class="selection-head"><div><p>STAR GENERAL ARENA</p><h1>Chọn chiến tướng</h1></div><span>24 chiến tướng · 3 đấu trường</span></div>
+    <div class="selection-head"><div><p>Đội hình xuất chiến</p><h1>Chọn chiến tướng</h1></div><span>24 chiến tướng · 3 đấu trường</span></div>
     <div class="selection-duel">
       <article class="fighter-preview player-preview"><div class="fighter-cover"><img id="art-player" alt="" width="600" height="600"><span class="side-label">1P</span></div><div class="fighter-caption"><h2 id="name-player"></h2><p id="model-player"></p><p id="style-player"></p><p id="stats-player" class="fighter-stats"></p><p id="skills-player" class="fighter-skills"></p></div></article>
       <div class="select-center">
         <div class="arena-preview"><img id="selection-arena" src="assets/arena.png" alt="Đấu trường Thiên môn"><div class="arena-preview-copy"><span id="selected-stage-name">Thiên môn</span><b>VS</b><span>Thắng 2 hiệp</span></div></div>
         <div class="selection-tabs" role="group" aria-label="Đang chọn cho ai"><button id="slot-player" aria-pressed="true">Chọn cho 1P</button><span id="pick-status" role="status" aria-live="polite">Chọn chiến tướng của bạn</span><button id="slot-opponent" aria-pressed="false">Chọn cho 2P / CPU</button></div>
+        <div class="roster-heading"><span>Chiến tướng</span><details class="arcade-tools"><summary>Tìm / lọc</summary><div id="arcade-tools"></div></details></div>
         <div id="character-grid" class="character-grid" role="group" aria-label="Danh sách chiến tướng"></div>
       </div>
       <article class="fighter-preview opponent-preview"><div class="fighter-cover"><img id="art-opponent" alt="" width="600" height="600"><span class="side-label">2P</span></div><div class="fighter-caption"><h2 id="name-opponent"></h2><p id="model-opponent"></p><p id="style-opponent"></p><p id="stats-opponent" class="fighter-stats"></p><p id="skills-opponent" class="fighter-skills"></p></div></article>
     </div>
-    <p id="pick-description" class="pick-description"></p>
-    <details class="arcade-tools"><summary>Tìm chiến tướng / Lọc dòng</summary><div id="arcade-tools"></div></details>
-    <div class="roster-label stage-label"><h2>CHỌN ĐẤU TRƯỜNG</h2><span id="stage-description">Hoàng hôn trên thiên giới</span></div>
+    <div class="selection-bottom"><div class="arena-picker">
+    <div class="roster-label stage-label"><h2>Đấu trường</h2><span id="stage-description">Hoàng hôn trên thiên giới</span></div>
     <div id="stage-grid" class="stage-grid" role="group" aria-label="Chọn đấu trường"></div>
-    <div class="arcade-actions"><div class="menu-actions"><button id="solo-launch" class="primary" disabled>CHƠI ĐƠN</button><button id="start" disabled>ĐẤU NHANH</button><button id="training" disabled>LUYỆN TẬP</button><button id="versus" disabled>HAI NGƯỜI</button></div></div>
+    </div><div class="arcade-actions"><div class="menu-actions"><button id="solo-launch" class="primary" disabled><strong>CHƠI ĐƠN</strong><span>Hành trình & thử thách</span></button><button id="start" disabled><strong>ĐẤU NHANH</strong><span>Bạn đấu với máy</span></button><button id="training" disabled><strong>LUYỆN TẬP</strong><span>Tự do thử chiêu</span></button><button id="versus" disabled><strong>HAI NGƯỜI</strong><span>Cùng một bàn phím</span></button></div></div></div>
+    <p id="pick-description" class="pick-description"></p>
   </div>
 </div>
 <div id="pause-screen" class="overlay" hidden><div class="panel compact"><p class="eyeline">TẠM DỪNG</p><h2>Giữ nhịp trận đấu.</h2><button id="resume" class="primary">Tiếp tục</button><button id="restart">Chơi lại</button><button id="back">Về màn hình đầu</button></div></div>
@@ -46,5 +47,5 @@
 <p id="solo-error" role="alert"></p>
 <div class="solo-dialog-actions"><button id="solo-change">Đổi tướng</button><button id="solo-new" hidden>Chơi lại từ đầu</button><button id="solo-play" class="primary">Bắt đầu</button></div>
 </dialog>
-<script type="module" src="src/app.js?v=portrait18"></script>
+<script type="module" src="src/app.js?v=lobby19"></script>
 </body></html>

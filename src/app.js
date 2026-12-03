@@ -10,7 +10,7 @@ import { animationFor, spriteGeometry } from './animation.js?v=portrait18';
 import { ASSET_FILES, isMounted } from './roster.js?v=portrait18';
 import { fighterGuide } from './fighter-info.js?v=portrait18';
 import { STAGES } from './stages.js?v=portrait18';
-import { createCharacterSelect, paintPortrait } from './selection.js?v=portrait18';
+import { createCharacterSelect, paintPortrait } from './selection.js?v=lobby19';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d');
@@ -171,7 +171,7 @@ function menu() {
   document.querySelector('.game-shell').classList.remove('playing');
   document.querySelector('.game-shell').classList.add('selecting');
   status('Chọn nhân vật và chế độ để vào trận.');
-  $('start').focus();
+  $('solo-launch').focus({preventScroll:true});
 }
 function pause(value = !game.paused) {
   if (!started || game.phase === 'matchOver') return;

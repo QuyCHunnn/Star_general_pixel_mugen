@@ -4,7 +4,7 @@ Fan game đối kháng 2D lấy cảm hứng từ các chiến tướng mecha Mo
 
 Game chạy trực tiếp trên trình duyệt.
 
-![Màn hình chọn chiến tướng](docs/images/portrait-size-1160.png)
+![Màn hình chọn chiến tướng](docs/images/lobby-desktop.png)
 
 ![Lữ Bố và Mã Siêu cùng cưỡi ngựa đối đầu trong đấu trường](docs/images/lubu-vs-machao-mounted.png)
 
