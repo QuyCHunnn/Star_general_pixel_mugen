@@ -1,10 +1,10 @@
-import { CROSSOVER_LAYOUT } from './crossover-layout.js?v=polish22';
-import { GUAN_LAYOUT } from './guan-layout.js?v=polish22';
-import { HD_LAYOUT } from './hd-layout.js?v=polish22';
-import { ULTIMATE_LAYOUT } from './ultimate-layout.js?v=polish22';
-import { COMBO_LAYOUT } from './combo-layout.js?v=polish22';
-import { ZHAO_LAYOUT } from './zhao-layout.js?v=polish22';
-import { EXTENDED_LAYOUT } from './extended-layout.js?v=polish22';
+import { CROSSOVER_LAYOUT } from './crossover-layout.js?v=facing23';
+import { GUAN_LAYOUT } from './guan-layout.js?v=facing23';
+import { HD_LAYOUT } from './hd-layout.js?v=facing23';
+import { ULTIMATE_LAYOUT } from './ultimate-layout.js?v=facing23';
+import { COMBO_LAYOUT } from './combo-layout.js?v=facing23';
+import { ZHAO_LAYOUT } from './zhao-layout.js?v=facing23';
+import { EXTENDED_LAYOUT } from './extended-layout.js?v=facing23';
 // Source-pixel crop boundaries and boot baselines: [top, end, ground].
 export const SPRITE_LAYOUT = {
   ...CROSSOVER_LAYOUT,

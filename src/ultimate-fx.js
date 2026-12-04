@@ -1,6 +1,6 @@
-import { CHARACTERS } from './roster.js?v=polish22';
-import { ULTIMATE_PROFILES, spearRackOrigin } from './ultimate-data.js?v=polish22';
-import { drawCombatMark } from './combat-fx.js?v=polish22';
+import { CHARACTERS } from './roster.js?v=facing23';
+import { ULTIMATE_PROFILES, spearRackOrigin } from './ultimate-data.js?v=facing23';
+import { drawCombatMark } from './combat-fx.js?v=facing23';
 const FLOOR = 606;
 const line = (ctx, points) => { ctx.beginPath(); points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.stroke(); };
 const ring = (ctx, x,y,rx,ry) => { ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.stroke(); };

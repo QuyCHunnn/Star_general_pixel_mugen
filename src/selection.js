@@ -1,6 +1,6 @@
-import { CHARACTERS } from './roster.js?v=polish22';
-import { fighterGuide, fighterStats, radarMarkup } from './fighter-info.js?v=polish22';
-import { STAGES } from './stages.js?v=polish22';
+import { CHARACTERS } from './roster.js?v=facing23';
+import { fighterGuide, fighterStats, radarMarkup } from './fighter-info.js?v=facing23';
+import { STAGES } from './stages.js?v=facing23';
 
 export function paintPortrait(ctx, image, id, x, y, size, mirror = false) {
   if (!image) return;

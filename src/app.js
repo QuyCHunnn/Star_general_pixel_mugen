@@ -1,19 +1,19 @@
-import { SoloRun } from './solo.js?v=polish22';
-import { SOLO_MODES, DIFFICULTIES } from './solo-content.js?v=polish22';
-import { createProgressStore, hasAdvanced, progressKey, saveCampaign, saveChallenge, saveRecord } from './solo-progress.js?v=polish22';
-import { createSoloMenu } from './solo-menu.js?v=polish22';
-import { HD_FIGHTER_KEYS } from './hd-roster.js?v=polish22';
-import { ultimateBusy, ultimateSpec } from './ultimate-data.js?v=polish22';
-import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=polish22';
-import { Arena, CHARACTERS, WIDTH, HEIGHT, FLOOR, clamp } from './combat.js?v=polish22';
-import { animationFor, spriteGeometry } from './animation.js?v=polish22';
-import { ASSET_FILES, isMounted } from './roster.js?v=polish22';
-import { fighterGuide } from './fighter-info.js?v=polish22';
-import { STAGES } from './stages.js?v=polish22';
-import { createCharacterSelect, paintPortrait } from './selection.js?v=polish22';
+import { SoloRun } from './solo.js?v=facing23';
+import { SOLO_MODES, DIFFICULTIES } from './solo-content.js?v=facing23';
+import { createProgressStore, hasAdvanced, progressKey, saveCampaign, saveChallenge, saveRecord } from './solo-progress.js?v=facing23';
+import { createSoloMenu } from './solo-menu.js?v=facing23';
+import { HD_FIGHTER_KEYS } from './hd-roster.js?v=facing23';
+import { ultimateBusy, ultimateSpec } from './ultimate-data.js?v=facing23';
+import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=facing23';
+import { Arena, CHARACTERS, WIDTH, HEIGHT, FLOOR, clamp } from './combat.js?v=facing23';
+import { animationFor, spriteGeometry } from './animation.js?v=facing23';
+import { ASSET_FILES, isMounted } from './roster.js?v=facing23';
+import { fighterGuide } from './fighter-info.js?v=facing23';
+import { STAGES } from './stages.js?v=facing23';
+import { createCharacterSelect, paintPortrait } from './selection.js?v=facing23';
 
-import { FX_LIMITS, feedbackTier, addTrauma, decayTrauma, cameraOffset, drawCombatMark, drawStageAtmosphere, drawProjectileWake } from './combat-fx.js?v=polish22';
-import { PRESENTATION_KEY, loadPresentation } from './presentation.js?v=polish22';
+import { FX_LIMITS, feedbackTier, addTrauma, decayTrauma, cameraOffset, drawCombatMark, drawStageAtmosphere, drawProjectileWake } from './combat-fx.js?v=facing23';
+import { PRESENTATION_KEY, loadPresentation } from './presentation.js?v=facing23';
 const $ = id => document.getElementById(id);
 let presentationStorage;try{presentationStorage=window.localStorage;}catch{}
 const presentation=loadPresentation(presentationStorage,matchMedia('(prefers-reduced-motion: reduce)').matches);

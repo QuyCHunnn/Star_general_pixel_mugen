@@ -6,6 +6,8 @@ ROOT=Path(__file__).resolve().parents[1]
 layouts={}
 for path in sorted((ROOT/'assets/animation/crossover').glob('*.png')):
     fighter,clip=path.stem.split('-',1)
+    if fighter=='nemesis' and clip=='support':
+        path=ROOT/'assets/animation/crossover-v23/nemesis-support.png'
     layout,warnings=measure(path,columns=3,rows=2)
     if warnings: raise ValueError(f'{path.name}: {warnings}')
     layout['size']=460 if fighter=='fenrir' else 490

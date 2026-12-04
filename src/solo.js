@@ -1,6 +1,6 @@
-import { CHARACTERS } from './roster.js?v=polish22';
-import { STAGES } from './stages.js?v=polish22';
-import { BOSSES, CHALLENGES, DIFFICULTIES, SOLO_MODES, campaignFor, shuffledOpponents } from './solo-content.js?v=polish22';
+import { CHARACTERS } from './roster.js?v=facing23';
+import { STAGES } from './stages.js?v=facing23';
+import { BOSSES, CHALLENGES, DIFFICULTIES, SOLO_MODES, campaignFor, shuffledOpponents } from './solo-content.js?v=facing23';
 
 export class BattleTracker {
   constructor(){this.startedAt=null;this.maxCombo=0;this.damage=0;this.damageTaken=0;this.blocks=0;this.skillHits=0;this.ultimateHits=0;this.routes={four:0,heavy:0,long:0,skillRoute:0,cleanFour:0};this.steps=[];this.lastCombo=0;this.lastHit=0;this.clean=true;}

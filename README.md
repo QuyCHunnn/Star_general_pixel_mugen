@@ -6,7 +6,7 @@ Game chạy trực tiếp trên trình duyệt.
 
 ![Màn hình chọn chiến tướng](docs/images/polish-selection.png)
 
-![Fenrir đối đầu Nemesis tại Thiên cảng](docs/images/polish-stage-orbital.png)
+![Fenrir đối đầu Nemesis tại Thiên cảng](docs/images/nemesis-facing-left-fixed.png)
 
 ## Cài và chạy trên máy
 

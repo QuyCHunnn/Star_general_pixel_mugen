@@ -1,5 +1,12 @@
 # Playable prototype validation — 2026-12-02
 
+## Nemesis combat-facing support stance — 2026-12-04
+
+- Replaced the ambiguous front-view idle stance: Nemesis now looks toward the enemy with both swords held forward. Six support poses follow the same right-facing direction as the run and attack sheets. Runtime continues to mirror by fighter facing; combat direction and projectile logic unchanged.
+- New versioned PNG and alpha-derived boot baselines avoid stale cached artwork. Updated the crossover calibration script to reproduce the active source and bumped the module graph to `facing23`.
+- Chromium screenshots visually inspected for both Nemesis positions: `docs/images/nemesis-facing-left-fixed.png` (2P looks left at Fenrir) and `nemesis-facing-right-fixed.png` (1P looks right at Fenrir). README combat screenshot updated to the corrected stance.
+- Raster report passed1536×1024 with actual transparency. Existing92 tests passed and static build succeeded. Retained all four attacks, skill and nine-stage offensive ultimate behavior.
+
 ## Visual effects, skills and six combat backgrounds — 2026-12-04
 
 - Applied the user-supplied gamedev skill collection via four project-local skills: router, game-feel, create-game-assets and performance-optimization. Source revision/license and the Canvas integration map are in `docs/VISUAL-POLISH.md`; Apache LICENSE/NOTICE accompany `.agents/skills`. No engine change or story additions.

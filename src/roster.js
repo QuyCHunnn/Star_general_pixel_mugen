@@ -1,7 +1,7 @@
-import { CROSSOVER_CHARACTERS, CROSSOVER_FILES } from './crossover-roster.js?v=polish22';
-import { HD_FILES } from './hd-roster.js?v=polish22';
-import { COMBO_FILES } from './combo-data.js?v=polish22';
-import { EXTENDED_CHARACTERS } from './extended-roster.js?v=polish22';
+import { CROSSOVER_CHARACTERS, CROSSOVER_FILES } from './crossover-roster.js?v=facing23';
+import { HD_FILES } from './hd-roster.js?v=facing23';
+import { COMBO_FILES } from './combo-data.js?v=facing23';
+import { EXTENDED_CHARACTERS } from './extended-roster.js?v=facing23';
 export const CHARACTERS = {
   lubu: { name: 'Lữ Bố', title: 'Phá Quân · MNQ-XH05', color: '#d984ff', skill: 'Xuyên Vân Tiễn', ultimate: 'Chiến Thần Giáng Thế',
     boxart: 'assets/boxart/lubu-user-v2.png', artPosition: '50% 50%', model: 'MNQ-XH05', style: 'Kích & cung', hp: 1000, speed: 265, damage: 1, reach: 0, cooldown: 3, ultimateDuration: 8,

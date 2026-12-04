@@ -1,4 +1,4 @@
-import { CHARACTERS } from './roster.js?v=polish22';
+import { CHARACTERS } from './roster.js?v=facing23';
 
 export const DIFFICULTIES = {
   easy:{name:'Dễ',reaction:.55,jitter:.35,guard:.18,evade:.06,attack:.68,skill:.35,heavy:.3},
