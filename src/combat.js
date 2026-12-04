@@ -1,10 +1,10 @@
-import { DIFFICULTIES } from './solo-content.js?v=portrait18';
+import { DIFFICULTIES } from './solo-content.js?v=crossover21';
 export const WIDTH = 1280, HEIGHT = 720, FLOOR = 606;
 export const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-import { CHARACTERS, isMounted } from './roster.js?v=portrait18';
-import { COMBO_NAMES } from './combo-data.js?v=portrait18';
-import { muzzleOffset } from './animation.js?v=portrait18';
-import { ULTIMATE_INTRO, ultimateSpec, ultimateBusy, ultimateStageName, spearRackOrigin } from './ultimate-data.js?v=portrait18';
+import { CHARACTERS, isMounted } from './roster.js?v=crossover21';
+import { COMBO_NAMES } from './combo-data.js?v=crossover21';
+import { muzzleOffset } from './animation.js?v=crossover21';
+import { ULTIMATE_INTRO, ultimateSpec, ultimateBusy, ultimateStageName, spearRackOrigin } from './ultimate-data.js?v=crossover21';
 export { CHARACTERS };
 const LIGHT_CHAIN = [
   { windup: .12, duration: .32, damage: 48, range: 205, stun: .38, knock: 8, advance: 0 },
@@ -170,7 +170,7 @@ export class Arena {
     const x = originX + f.face * length * Math.cos(angle), y = originY + length * Math.sin(angle);
     this.projectiles.push({ owner: f.index, x, y, vy, originX, originY, fresh: true, delay,
       direction: f.face, sweepX:(originX-f.x)*f.face>0?f.x:originX, speed, damage: damage ?? (dragon ? 93 : f.id === 'machao' ? 88 : 78),
-      life: 1.8, dragon, kind: spec.kind ?? (f.id === 'machao' ? 'javelin' : dragon ? 'dragon' : 'arrow'),
+      life: spec.life ?? 1.8, dragon, kind: spec.kind ?? (f.id === 'machao' ? 'javelin' : dragon ? 'dragon' : 'arrow'),
       radius: spec.radius ?? 108, stun: spec.stun ?? .28, slow: spec.slow ?? 0, knock: spec.knock ?? 45,
       ultimate: f.ultimate > 0, source:spec.source??(f.ultCast?'ultimate':f.action?.kind==='skill'?'skill':'projectile'), finisher: Boolean(spec.finisher), hit: false });
     this.emit('projectile', { index: f.index });
@@ -178,7 +178,8 @@ export class Arena {
 
   special(f, other, spec) {
     if (spec.type === 'projectile' || spec.type === 'barrage') {
-      for (let i = 0; i < (spec.count ?? 1); i++) this.projectile(f, false, i * (spec.interval ?? .1), spec.damage, spec);
+      for (let i = 0; i < (spec.count ?? 1); i++) this.projectile(f, false, i * (spec.interval ?? .1), spec.damage, {...spec,
+        targetY:spec.spread?FLOOR-other.y-(isMounted(other)?280:155)+(i-((spec.count??1)-1)/2)*spec.spread:spec.targetY});
       return;
     }
     if (spec.type === 'rush' || spec.type === 'blink') {
@@ -197,6 +198,7 @@ export class Arena {
     if ((spec.type !== 'thunder' || Math.abs(other.x - (spec.targetX ?? other.x)) < 90) && Math.abs(other.x - f.x) < (spec.range ?? 205) && Math.abs(other.y - f.y) < (spec.finisher !== undefined ? 95 : 140) &&
         (['area', 'thunder'].includes(spec.type) || (other.x - f.x) * f.face > 0)) {
       const hit = this.hit(f, other, spec.damage, { stun: spec.stun ?? .32, knock: spec.knock ?? 35, finisher:spec.finisher });
+      if(hit==='hit'&&spec.type==='hook'&&other.hp>0&&!isMounted(other))other.x=clamp(f.x+f.face*Math.min(125,Math.abs(other.x-f.x)),110,WIDTH-110);
       if (hit === 'hit' && spec.finisher && !isMounted(other)) other.vy = 430;
     }
   }
@@ -208,11 +210,12 @@ export class Arena {
     f.ultPulse -= dt;
     if (!f.ultCast && f.ultShots > 0 && f.ultPulse <= 0) {
       const step = ++f.ultStep, final = step === spec.shots;
-      const windup = spec.kind === 'beam' ? .82 : ['rush','area','blink','thunder'].includes(spec.type) ? .26 : .16;
+      const attackType=spec.type==='revenge'?(final?'rush':'barrage'):spec.type;
+      const windup = spec.kind === 'beam' ? .82 : ['rush','area','blink','thunder'].includes(attackType) ? .26 : .16;
       f.face = Math.sign(other.x - f.x) || f.face;
       f.ultCast = { elapsed:0, windup, duration:windup + (spec.passThrough ? .42 : .18), triggered:false, direction:f.face, exitX:clamp(other.x + f.face*190,110,WIDTH-110), step, total:spec.shots, final,
-        name:ultimateStageName(f.id, step, spec.shots), spec:{ ...spec,
-          damage:spec.damage * (final && spec.shots > 1 ? 1.6 : 1),
+        name:ultimateStageName(f.id, step, spec.shots), spec:{ ...spec, type:attackType,
+          damage:(spec.type==='revenge'&&final?90:spec.damage) * (final && spec.shots > 1 ? 1.6 : 1),
           knock:final ? 105 : spec.knock ?? 12, stun:final ? .5 : spec.stun ?? .28,
           finisher:final, radius:spec.kind === 'beam' ? 65 : spec.radius, travelled:true, targetX:other.x, targetY:FLOOR - other.y - (isMounted(other) ? 280 : 155) } };
       f.ultShots--; f.ultPulse = spec.interval ?? .7;
@@ -221,7 +224,7 @@ export class Arena {
     const cast = f.ultCast;
     if (!cast) return;
     cast.elapsed += dt;
-    if (spec.type === 'rush' && !cast.triggered) {
+    if (cast.spec.type === 'rush' && !cast.triggered) {
       const delta = other.x - f.x, distance = Math.max(0, Math.abs(delta) - 155);
       const move = Math.min(distance, 2300 * dt);
       f.x += Math.sign(delta) * move;

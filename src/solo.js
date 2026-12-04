@@ -1,5 +1,5 @@
-import { CHARACTERS } from './roster.js?v=portrait18';
-import { BOSSES, CHALLENGES, DIFFICULTIES, SOLO_MODES, campaignFor, shuffledOpponents } from './solo-content.js?v=portrait18';
+import { CHARACTERS } from './roster.js?v=crossover21';
+import { BOSSES, CHALLENGES, DIFFICULTIES, SOLO_MODES, campaignFor, shuffledOpponents } from './solo-content.js?v=crossover21';
 
 export class BattleTracker {
   constructor(){this.startedAt=null;this.maxCombo=0;this.damage=0;this.damageTaken=0;this.blocks=0;this.skillHits=0;this.ultimateHits=0;this.routes={four:0,heavy:0,long:0,skillRoute:0,cleanFour:0};this.steps=[];this.lastCombo=0;this.lastHit=0;this.clean=true;}
@@ -36,6 +36,7 @@ export class BattleTracker {
 export class SoloRun {
   constructor({mode,player,difficulty='normal',challenge='four',checkpoint=null,advanced=false,random=Math.random}={}){
     if(!Object.hasOwn(SOLO_MODES,mode)||!Object.hasOwn(CHARACTERS,player)||!Object.hasOwn(DIFFICULTIES,difficulty))throw new RangeError('Invalid solo selection');
+    if(mode==='campaign')campaignFor(player);
     this.mode=mode;this.player=player;this.difficulty=difficulty;this.random=random;this.index=0;this.wins=0;this.score=0;this.seconds=0;this.hp=null;this.meter=30;this.result=null;this.tracker=new BattleTracker();
     if(mode==='challenge'){
       this.challenge=CHALLENGES.find(c=>c.id===challenge);

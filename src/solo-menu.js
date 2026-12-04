@@ -1,7 +1,7 @@
-import { CHARACTERS } from './roster.js?v=portrait18';
-import { STAGES } from './stages.js?v=portrait18';
-import { CHALLENGES, DIFFICULTIES, SOLO_MODES, campaignFor } from './solo-content.js?v=portrait18';
-import { hasAdvanced, progressKey } from './solo-progress.js?v=portrait18';
+import { CHARACTERS } from './roster.js?v=crossover21';
+import { STAGES } from './stages.js?v=crossover21';
+import { CHALLENGES, DIFFICULTIES, SOLO_MODES, campaignFor, hasCampaign } from './solo-content.js?v=crossover21';
+import { hasAdvanced, progressKey } from './solo-progress.js?v=crossover21';
 export function createSoloMenu({getPlayer,store,onStart}){
   const $=id=>document.getElementById(id);let mode='campaign',difficulty='normal',challenge='four',busy=false;
   const dialog=$('solo-menu');
@@ -27,6 +27,9 @@ export function createSoloMenu({getPlayer,store,onStart}){
   }
   function refresh(){
     const player=getPlayer(),c=CHARACTERS[player],key=progressKey(player,difficulty),progress=store.data;
+    if(mode==='campaign'&&!hasCampaign(player))mode='arcade';
+    const campaignTab=$('solo-tabs').querySelector('[data-solo-mode=campaign]');
+    campaignTab.disabled=!hasCampaign(player);campaignTab.title=hasCampaign(player)?'':'Chưa có campaign cho nhân vật này';
     $('solo-title').textContent=`Chơi đơn · ${c.name}`;$('solo-art').src=c.boxart;$('solo-art').alt=`${c.name} · ${c.model}`;
     for(const button of $('solo-tabs').children)button.setAttribute('aria-pressed',String(button.dataset.soloMode===mode));
     $('solo-new').hidden=true;$('solo-play').textContent='Bắt đầu';

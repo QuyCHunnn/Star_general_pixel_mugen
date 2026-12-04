@@ -1,6 +1,7 @@
-import { HD_FILES } from './hd-roster.js?v=portrait18';
-import { COMBO_FILES } from './combo-data.js?v=portrait18';
-import { EXTENDED_CHARACTERS } from './extended-roster.js?v=portrait18';
+import { CROSSOVER_CHARACTERS, CROSSOVER_FILES } from './crossover-roster.js?v=crossover21';
+import { HD_FILES } from './hd-roster.js?v=crossover21';
+import { COMBO_FILES } from './combo-data.js?v=crossover21';
+import { EXTENDED_CHARACTERS } from './extended-roster.js?v=crossover21';
 export const CHARACTERS = {
   lubu: { name: 'Lữ Bố', title: 'Phá Quân · MNQ-XH05', color: '#d984ff', skill: 'Xuyên Vân Tiễn', ultimate: 'Chiến Thần Giáng Thế',
     boxart: 'assets/boxart/lubu-user-v2.png', artPosition: '50% 50%', model: 'MNQ-XH05', style: 'Kích & cung', hp: 1000, speed: 265, damage: 1, reach: 0, cooldown: 3, ultimateDuration: 8,
@@ -32,6 +33,7 @@ export const CHARACTERS = {
     art: { sheet: 'machao', columns: 1, rows: 1, row: 0, frame: 0 }, portrait: [.42, .14, .38, .27],
     muzzle: { foot: [.81, .39], mounted: [.75,.4] } },
   ...EXTENDED_CHARACTERS,
+  ...CROSSOVER_CHARACTERS,
 };
 
 export const UPCOMING_CHARACTERS = [];
@@ -39,7 +41,7 @@ export const isMounted = f => Boolean(CHARACTERS[f.id].mountedUltimate && f.ulti
 
 // Bespoke in-game portraits. Product photographs remain local design references only.
 for (const [id, character] of Object.entries(CHARACTERS)) {
-  character.boxart = `assets/portraits/v17/${id}.webp`;
+  if (!CROSSOVER_CHARACTERS[id]) character.boxart = `assets/portraits/v17/${id}.webp`;
   character.artPosition = '50% 42%';
 }
 
@@ -62,6 +64,7 @@ export const ASSET_FILES = {
   newUltimates: 'animation/new-ultimates-v1',
   ...Object.fromEntries(Object.keys(EXTENDED_CHARACTERS).map(id => [`${id}Animation`, `animation/${id}-v10`])),
   ...HD_FILES,
+  ...CROSSOVER_FILES,
   nezhaAnimation:'animation/hd-v17/nezha-base',
   yueHdHeavy:'animation/hd-v17/yuefei-heavy',
   yueHdUltimate:'animation/hd-v17/yuefei-ultimate',

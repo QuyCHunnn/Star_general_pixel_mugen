@@ -1,5 +1,7 @@
+import { CROSSOVER_KEYS } from './crossover-roster.js?v=crossover21';
 // Six high-resolution drawn poses per clip, 3 columns × 2 rows.
 export const HD_FIGHTER_KEYS = {
+  ...CROSSOVER_KEYS,
   guanyu: ['guanHdSupport','guanHdRun','guanHdMelee1','guanHdMelee2','guanHdMelee3','guanHdMelee4','guanHdSkill'],
   yuefei: ['yueHdSupport','yueHdRun','yueHdLight','yueHdHeavy','yueHdSkill','yueHdUltimate','yueHdCombo3','yueHdCombo4'],
   lubu: ['lubuSummon','lubuGallop','lubuGodBow','lubuHdMelee1','lubuHdMelee2','lubuHdMelee3','lubuHdMelee4'],

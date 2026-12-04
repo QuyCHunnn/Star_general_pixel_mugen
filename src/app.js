@@ -1,16 +1,16 @@
-import { SoloRun } from './solo.js?v=portrait18';
-import { SOLO_MODES, DIFFICULTIES } from './solo-content.js?v=portrait18';
-import { createProgressStore, hasAdvanced, progressKey, saveCampaign, saveChallenge, saveRecord } from './solo-progress.js?v=portrait18';
-import { createSoloMenu } from './solo-menu.js?v=portrait18';
-import { HD_FIGHTER_KEYS } from './hd-roster.js?v=portrait18';
-import { ultimateBusy, ultimateSpec } from './ultimate-data.js?v=portrait18';
-import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=font20';
-import { Arena, CHARACTERS, WIDTH, HEIGHT, FLOOR, clamp } from './combat.js?v=portrait18';
-import { animationFor, spriteGeometry } from './animation.js?v=portrait18';
-import { ASSET_FILES, isMounted } from './roster.js?v=portrait18';
-import { fighterGuide } from './fighter-info.js?v=portrait18';
-import { STAGES } from './stages.js?v=portrait18';
-import { createCharacterSelect, paintPortrait } from './selection.js?v=lobby19';
+import { SoloRun } from './solo.js?v=crossover21';
+import { SOLO_MODES, DIFFICULTIES } from './solo-content.js?v=crossover21';
+import { createProgressStore, hasAdvanced, progressKey, saveCampaign, saveChallenge, saveRecord } from './solo-progress.js?v=crossover21';
+import { createSoloMenu } from './solo-menu.js?v=crossover21';
+import { HD_FIGHTER_KEYS } from './hd-roster.js?v=crossover21';
+import { ultimateBusy, ultimateSpec } from './ultimate-data.js?v=crossover21';
+import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=crossover21';
+import { Arena, CHARACTERS, WIDTH, HEIGHT, FLOOR, clamp } from './combat.js?v=crossover21';
+import { animationFor, spriteGeometry } from './animation.js?v=crossover21';
+import { ASSET_FILES, isMounted } from './roster.js?v=crossover21';
+import { fighterGuide } from './fighter-info.js?v=crossover21';
+import { STAGES } from './stages.js?v=crossover21';
+import { createCharacterSelect, paintPortrait } from './selection.js?v=crossover21';
 
 const $ = id => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d');
@@ -336,13 +336,13 @@ function text(value, x, y, size = 20, color = '#fff4e4', align = 'left', font = 
 }
 
 function sprite(f, alpha = 1, override = null) {
-  const clip = override === null || f.id === 'zhao' || CHARACTERS[f.id].atlas || ['machao', 'dianwei'].includes(f.id) ? animationFor(f) : { sheet: f.id, columns: 3, rows: 2, row: Math.floor(override / 3), frame: override % 3 };
+  const clip = override === null || f.id === 'zhao' || CHARACTERS[f.id].atlas || ['machao', 'dianwei', 'fenrir', 'nemesis'].includes(f.id) ? animationFor(f) : { sheet: f.id, columns: 3, rows: 2, row: Math.floor(override / 3), frame: override % 3 };
   const image = images[clip.sheet];
   if (!image) return;
   const cellW = image.width / clip.columns;
   const { size, anchorX, top, height, offsetY, heightPx } = spriteGeometry(clip);
   // Movement is drawn leg/arm articulation; only the idle stance has a small breathing offset.
-  const sway = reduceMotion || f.id === 'zhao' || CHARACTERS[f.id].atlas || ['machao', 'dianwei'].includes(f.id) || clip.clip !== 'idle' ? 0 : Math.sin(f.age * 3) * 1.5;
+  const sway = reduceMotion || f.id === 'zhao' || CHARACTERS[f.id].atlas || ['machao', 'dianwei', 'fenrir', 'nemesis'].includes(f.id) || clip.clip !== 'idle' ? 0 : Math.sin(f.age * 3) * 1.5;
   ctx.save(); ctx.globalAlpha = alpha;
   ctx.translate(f.x, FLOOR - f.y + sway);
   ctx.scale(f.face, 1);

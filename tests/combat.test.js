@@ -283,8 +283,8 @@ test('mounted melee, skill, block and hurt all retain a complete rider-and-horse
   }
 });
 
-test('all 24 fighters are playable; unknown player or opponent is rejected', () => {
-  assert.equal(Object.keys(CHARACTERS).length, 24);
+test('all 26 fighters are playable; unknown player or opponent is rejected', () => {
+  assert.equal(Object.keys(CHARACTERS).length, 26);
   assert.ok(['lubu', 'zhao', 'dianwei', 'machao'].every(id => CHARACTERS[id]));
   assert.equal(UPCOMING_CHARACTERS.length, 0);
   assert.throws(() => new Arena({ player: 'unknown' }), /not playable/);
@@ -318,7 +318,7 @@ test('arrow tail originates exactly at the calibrated bow grip in both direction
   }
 });
 
-test('all 576 selected matchups retain their fighters across round resets', () => {
+test('all 676 selected matchups retain their fighters across round resets', () => {
   for (const player of Object.keys(CHARACTERS)) for (const opponent of Object.keys(CHARACTERS)) {
     const game = duel({ player, opponent });
     assert.deepEqual(game.fighters.map(f => f.id), [player, opponent]);
@@ -385,7 +385,7 @@ test('timeout compares health percentages when fighters have different maximum H
   assert.equal(game.winner, -1);
 });
 
-test('AI can use each of the 24 fighters', () => {
+test('AI can use each of the 26 fighters', () => {
   for (const opponent of Object.keys(CHARACTERS)) {
     const game = duel({ mode: 'ai', player: 'lubu', opponent, random: () => .5 });
     game.fighters[1].x = 1000; advance(game, 12);
@@ -568,7 +568,7 @@ test('Zhao dragon release stays aligned with the new foot and mounted source bas
   }
 });
 
-test('all 24 fighters accept four rapid J taps and deliver four different chained hits', () => {
+test('all 26 fighters accept four rapid J taps and deliver four different chained hits', () => {
   for (const id of Object.keys(CHARACTERS)) {
     for (const index of [0, 1]) {
       const game = duel({ player: id, opponent: id }), a = game.fighters[index], b = game.fighters[1-index];
@@ -647,7 +647,7 @@ test('four J attacks select four different drawn clips for every fighter and mou
       const clip=animationFor(f);
       clips.push(`${clip.sheet}:${clip.row}:${clip.frame}`);
       if (step >= (mounted?2:3)) {
-        assert.equal(clip.sheet,id==='guanyu'&&!mounted?`guanHdMelee${step}`:id==='yuefei'?`yueHdCombo${step}`:id==='lubu'&&mounted?`lubuHdMelee${step}`:`${id}${mounted?'Mounted':''}Combo`);
+        assert.equal(clip.sheet,['fenrir','nemesis'].includes(id)?`${id}Melee${step}`:id==='guanyu'&&!mounted?`guanHdMelee${step}`:id==='yuefei'?`yueHdCombo${step}`:id==='lubu'&&mounted?`lubuHdMelee${step}`:`${id}${mounted?'Mounted':''}Combo`);
         assert.equal(Boolean(clip.mounted), mounted);
         const poses=new Set();
         for (let i=0;i<6;i++) {
@@ -910,15 +910,15 @@ test('Yue Fei uses the corrected HD model for support, movement, four attacks, s
   f.action=null;f.meter=100;game.command(0,'ultimate');assert.equal(animationFor(f).sheet,'yueHdUltimate');
 });
 
-test('all 24 fighters use distinct optimized original portraits instead of package photographs',async()=>{
+test('all 26 fighters use distinct optimized original portraits instead of package photographs',async()=>{
   const {readFileSync,statSync}=await import('node:fs');const paths=new Set();
   for(const [id,c] of Object.entries(CHARACTERS)){
-    assert.equal(c.boxart,id==='zhao'?'assets/portraits/v18/zhao-horse.webp':`assets/portraits/v17/${id}.webp`);paths.add(c.boxart);
+    assert.equal(c.boxart,['fenrir','nemesis'].includes(id)?`assets/portraits/crossover/${id}.webp`:id==='zhao'?'assets/portraits/v18/zhao-horse.webp':`assets/portraits/v17/${id}.webp`);paths.add(c.boxart);
     const path=new URL(`../${c.boxart}`,import.meta.url),bytes=readFileSync(path);
     assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
     assert.ok(statSync(path).size<700000,`${id} portrait exceeds download budget`);
   }
-  assert.equal(paths.size,24);
+  assert.equal(paths.size,26);
 });
 
 test('Guan Yu HD preserves visible whole-body crops, six-frame motions and mounted ultimate routing',async()=>{

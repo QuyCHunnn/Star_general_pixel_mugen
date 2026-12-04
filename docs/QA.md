@@ -1,5 +1,16 @@
 # Playable prototype validation — 2026-12-02
 
+## Fenrir and Nemesis crossover — 2026-12-04
+
+- Added two playable fighters, total 26; manufacturer filters, original WebP portraits, radars and complete move guides. Sixteen independent 1536×1024 RGBA sheets contain 96 drawn support/run/attack/skill/ultimate poses. Alpha crops and boot baselines measured with `scripts/calibrate_crossover.py`; source pixels remain untouched. Reviewed the complete sheet gallery, desktop lobby/battle and 390px layout.
+- Fenrir: four distinct J attacks (horizontal sword, rising reverse sword, segmented-tail sweep, overhead cleave), simultaneous three-pellet shotgun with limited lifetime, three-impact ultimate with real approach and different weapon clips.
+- Nemesis: four distinct J attacks, frontal claw-shield hit that pulls only clean living non-mounted targets, eight actual blade projectiles followed by a melee rush execution. Guarding, misses and Lu Bu immunity prevent pulling; mounted targets retain their position/state. New offensive ultimates allow guard and interruption.
+- Browser keyboard evidence: Fenrir JJJJ produced combo4 and Nemesis HP1100→830; shotgun then HP830→768; ultimate completed step3 and HP768→481. Nemesis skill pulled Fenrir to125px separation and HP1080→1006; ultimate completed step9, combo9 and HP1006→662. Running used `nemesisRun`; casts used their own high-resolution sprites. P2 controls remain limited to two-player mode, as before.
+- New fighters enter Arcade, Survival, training, challenges and selected matchups. Their campaign tab is disabled and solo opens Arcade instead; no new story or campaign authored. Existing 24 campaigns retained.
+- `npm test`: 87 passed (66 combat, 13 solo, 8 crossover), including all676 player/opponent combinations, both player slots, six-phase attack playback, guard/interruption, shotgun lifetime/spread, clean-hit pull rules, eight blades plus actual melee finish, and unsupported-campaign rejection.
+- Standalone Vercel build: 167 runtime files, approximately274.4MiB. Source and standalone Chromium runs loaded both fighters without missing requests or page errors. 390px document width390, real `ArenaSans` font available. Product photos, generation intermediates and tests excluded from runtime output. GitHub handoff only; no Vercel deployment performed.
+- Evidence: `docs/images/crossover-selection.png`, `crossover-battle.png`, `crossover-mobile.png`, `fenrir-ultimate.png`, `nemesis-ultimate.png`. Mobile check uses browser emulation, not a physical device. Competitive balance and extended play remain user acceptance work.
+
 ## Four-fighter selection and bow-origin revision
 
 - Reproduced the standing bow-origin problem: the hardcoded projectile height (164 above floor) was below the bow hand in the release frame. Inspected that frame at enlarged scale and calibrated the bow grip to normalized cell coordinate (0.75, 0.36).

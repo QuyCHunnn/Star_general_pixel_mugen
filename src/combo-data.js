@@ -1,6 +1,8 @@
 // Attack labels follow each fighter's weapon. J1/J2 reuse distinct existing clips;
 // J3/J4 and mounted J2-J4 have dedicated drawn sequences.
 export const COMBO_NAMES = {
+ fenrir:['Lang kiếm hoành trảm','Nghịch kiếm thăng kích','Lang vĩ tảo','Đại kiếm đoạn giáp'],
+ nemesis:['Tiền kiếm trảm','Khiên trảo móc','Song kiếm giao kích','Vengeance đoạn đầu'],
  lubu: ['Hoành kích', 'Nghịch trảm', 'Phá giáp đột', 'Phá Quân hồi trảm'],
  zhao: ['Long thương đột', 'Thiên long bổ', 'Hồi mã thương', 'Bạch Long hồi tảo'],
  dianwei: ['Lang nha cắt', 'Trọng kích bổ', 'Tả trảo móc', 'Song kích đoạn'],
@@ -27,5 +29,5 @@ export const COMBO_NAMES = {
  whitetiger: ['Hổ trảo cắt', 'Trọng trảo bổ', 'Bạch Hổ hồi cước', 'Song Trảo giao đoạn'],
 };
 
-export const COMBO_FILES = Object.fromEntries(Object.keys(COMBO_NAMES).map(id => [`${id}Combo`, `animation/combos/${id}-v13`]));
+export const COMBO_FILES = Object.fromEntries(Object.keys(COMBO_NAMES).filter(id => !['fenrir','nemesis'].includes(id)).map(id => [`${id}Combo`, `animation/combos/${id}-v13`]));
 for (const id of ['lubu', 'zhao', 'guanyu', 'whitetiger']) COMBO_FILES[`${id}MountedCombo`] = `animation/combos/${id}-mounted-v13`;

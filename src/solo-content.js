@@ -1,4 +1,4 @@
-import { CHARACTERS } from './roster.js?v=portrait18';
+import { CHARACTERS } from './roster.js?v=crossover21';
 
 export const DIFFICULTIES = {
   easy:{name:'Dễ',reaction:.55,jitter:.35,guard:.18,evade:.06,attack:.68,skill:.35,heavy:.3},
@@ -38,6 +38,7 @@ export const SIDE_GOALS={
   guard:{id:'guard',label:'Đỡ thành công 3 đòn',target:3},
   health:{id:'health',label:'Thắng với ít nhất 50% máu',target:1},
 };
+export const hasCampaign = id => Object.hasOwn(arcs,id);
 export function campaignFor(id){
   if(!Object.hasOwn(arcs,id))throw new RangeError('Unknown campaign fighter');
   const [title,brief,rivals]=arcs[id],offset=Object.keys(arcs).indexOf(id)%3;

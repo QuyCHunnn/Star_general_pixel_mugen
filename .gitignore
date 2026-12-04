@@ -14,3 +14,4 @@ deploy/vercel/public/
 
 # Full-size generation intermediates; optimized portraits ship as WebP.
 assets/portraits/v17/*.png
+assets/portraits/crossover/*.png

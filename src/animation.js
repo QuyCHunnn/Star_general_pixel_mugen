@@ -1,6 +1,6 @@
 // Six drawn frames per clip. Attack playback follows simulation time, including hit stop.
-import { CHARACTERS, isMounted } from './roster.js?v=portrait18';
-import { SPRITE_LAYOUT } from './sprite-layout.js?v=portrait18';
+import { CHARACTERS, isMounted } from './roster.js?v=crossover21';
+import { SPRITE_LAYOUT } from './sprite-layout.js?v=crossover21';
 
 export const SPRITE_METRICS = {
   foot: { size: 430, anchorX: .47, anchorY: .94 },
@@ -22,6 +22,10 @@ export function spriteGeometry(clip) {
 export function muzzleOffset(f) {
   const mode = isMounted(f) ? 'mounted' : 'foot';
   const metrics = SPRITE_METRICS[mode], [u, v] = CHARACTERS[f.id].muzzle[mode];
+  if (['fenrir','nemesis'].includes(f.id)) {
+    const layout=SPRITE_LAYOUT[`${f.id}Skill`],size=layout?.size??430;
+    return {x:(.73-metrics.anchorX)*size*f.face,y:layout?((1+.46)*layout.height/2-layout.frames[1][0][2])/(layout.width/3)*size:-180};
+  }
   if (f.id === 'lubu' && mode === 'mounted' && SPRITE_LAYOUT.lubuGodBow) {
     const layout=SPRITE_LAYOUT.lubuGodBow, baseline=layout.frames[1][0][2];
     return { x:(.76-metrics.anchorX)*metrics.size*f.face, y:((1+.35)*layout.height/2-baseline)/(layout.width/3)*metrics.size };
@@ -59,6 +63,17 @@ export function attackFrame(action, character, impact = action.kind === 'skill' 
 
 export function animationFor(f) {
   const hdPose=(sheet,clip,frame,mounted=false)=>({sheet,clip,mounted,columns:3,rows:2,row:Math.floor(frame/3),frame:frame%3});
+  if (['fenrir','nemesis'].includes(f.id)) {
+    const pose=(name,clip,frame)=>hdPose(f.id+name,clip,frame);
+    if(f.hp<=0||f.stun>0)return pose('Support','hurt',2);
+    if(f.ultIntro)return pose('Ultimate','ultimate',Math.min(2,Math.floor(f.ultIntro.elapsed/f.ultIntro.duration*3)));
+    if(f.ultCast){const cast=f.ultCast;const sheet=f.id==='nemesis'?(cast.final?'Melee3':'Ultimate'):cast.step===1?'Ultimate':cast.final?'Melee4':'Melee3';return pose(sheet,'ultimate',attackFrame(cast,f.id));}
+    if(f.block)return pose('Support','guard',1);
+    if(f.action){const a=f.action;return pose(a.kind==='skill'?'Skill':`Melee${a.comboStep||(a.kind==='heavy'?2:a.kind==='finisher'?4:1)}`,a.kind,attackFrame(a,f.id));}
+    if(f.y>0)return pose('Support','jump',f.vy>0?3:4);
+    if(f.moving)return pose('Run','run',Math.floor(f.moveTime*12)%6);
+    return pose('Support','idle',0);
+  }
   if(f.id==='guanyu'&&!isMounted(f)&&SPRITE_LAYOUT.guanHdSupport){
     if(f.hp<=0||f.stun>0)return hdPose('guanHdSupport','hurt',2);
     if(f.block)return hdPose('guanHdSupport','guard',1);

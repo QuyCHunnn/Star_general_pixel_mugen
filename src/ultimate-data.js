@@ -1,6 +1,8 @@
 // Attack choreography. Every non-God-Mode ultimate has a real release and recovery.
 export const ULTIMATE_INTRO = .65;
 export const ULTIMATE_PROFILES = {
+  fenrir:{theme:'blades',stages:['Tay phụ khai triển','Lang vĩ liên kích','Đại kiếm đoạn giáp'],detail:'Triển khai tay phụ, lao tới ba nhịp đại kiếm và đuôi phân đốt. Đòn cuối mạnh hơn; đối thủ có thể đỡ hoặc ngắt.'},
+  nemesis:{theme:'swords',stages:['Vengeance khai triển','Bát kiếm truy kích','Song kiếm xử quyết'],detail:'Phóng lần lượt tám Vengeance Blade, sau đó lao song kiếm kết thúc. Mỗi lần phóng có vận sức; có thể đỡ hoặc ngắt.'},
   lubu: { theme:'god', stages:['Triệu hồi Xích Thố','Chiến thần giáng thế'], detail:'Triệu hồi Xích Thố, tự điều khiển trong God Mode: miễn sát thương, sức đánh +65%, loạt ba tên. Không tự tung combo.' },
   zhao: { theme:'dragon', stages:['Long kỵ đột','Hồi mã thương','Bạch Long xuyên trận'], detail:'Cưỡi Bạch Long Mã, năm nhịp lao thương kèm long khí; nhịp cuối đẩy lùi mạnh.' },
   dianwei: { theme:'rage', stages:['Lang trảo tả kích','Song kích giao đoạn','Ác Lai đoạn địa'], detail:'Lao vào cự ly gần, ba lần chém song kích; cuồng nộ tăng sức đánh 40%, giảm 50% sát thương nhận.' },

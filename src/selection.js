@@ -1,6 +1,6 @@
-import { CHARACTERS } from './roster.js?v=portrait18';
-import { fighterGuide, fighterStats, radarMarkup } from './fighter-info.js?v=portrait18';
-import { STAGES } from './stages.js?v=portrait18';
+import { CHARACTERS } from './roster.js?v=crossover21';
+import { fighterGuide, fighterStats, radarMarkup } from './fighter-info.js?v=crossover21';
+import { STAGES } from './stages.js?v=crossover21';
 
 export function paintPortrait(ctx, image, id, x, y, size, mirror = false) {
   if (!image) return;
@@ -27,7 +27,7 @@ export function createCharacterSelect(images, onChange, onStageChange) {
   $('pick-description').before(guide);
   let group = 'all';
   const filter = document.createElement('div'); filter.className = 'roster-filters';
-  filter.innerHTML = '<div role="group" aria-label="Lọc dòng nhân vật"><button data-group="all" aria-pressed="true">Tất cả · 24</button><button data-group="star" aria-pressed="false">Star General · 21</button><button data-group="expanded" aria-pressed="false">Mở rộng · 3</button></div><label>Tìm chiến tướng<input type="search" placeholder="Tên hoặc mã mẫu…" aria-label="Tìm nhân vật theo tên hoặc mã mẫu"></label>';
+  filter.innerHTML = '<div role="group" aria-label="Lọc dòng nhân vật"><button data-group="all" aria-pressed="true">Tất cả · 26</button><button data-group="star" aria-pressed="false">Star General · 21</button><button data-group="expanded" aria-pressed="false">Mở rộng · 3</button><button data-group="inera" aria-pressed="false">IN ERA+ · 1</button><button data-group="infinite" aria-pressed="false">Infinite Dimension · 1</button></div><label>Tìm chiến tướng<input type="search" placeholder="Tên hoặc mã mẫu…" aria-label="Tìm nhân vật theo tên hoặc mã mẫu"></label>';
   $('arcade-tools').append(filter);
   const search = filter.querySelector('input');
   const normalize = value => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
@@ -130,7 +130,7 @@ export function createCharacterSelect(images, onChange, onStageChange) {
     }
     $('pick-status').textContent = slot === 'player' ? 'Chọn chiến tướng của bạn' : 'Chọn chiến tướng đối thủ';
     const id = picks[slot], kit = fighterGuide(id),keys=slot==='player'?{light:'J',heavy:'K',skill:'L',ultimate:'U'}:{light:'1',heavy:'2',skill:'3',ultimate:'5'};
-    guide.innerHTML = `<div class="guide-heading"><b>${slot === 'player' ? '1P' : '2P'} · Bộ chiêu ${CHARACTERS[id].name}</b><span>Chỉ số so với 24 tướng · Hồi skill ngắn = trục lớn</span></div><div class="guide-content"><div class="combo-guide"><b>${[keys.light,keys.light,keys.light,keys.light].join(" → ")}</b><ol>${kit.combo.map(name => `<li>${name}</li>`).join('')}</ol><small>Đòn 4 hất văng · ${keys.light} ${keys.light} ${keys.heavy} kết thúc sớm · ${keys.light} ${keys.light} ${keys.skill} nối skill</small></div><div class="skill-guide"><b><kbd>${keys.skill}</kbd> ${kit.skill.name}</b><span>Hồi ${kit.skill.cooldown} giây</span><p>${kit.skill.detail}</p></div><div class="ultimate-guide"><b><kbd>${keys.ultimate}</kbd> ${kit.ultimate.name}</b><span>100 năng lượng · ${kit.ultimate.duration} giây</span><p>${kit.ultimate.preview}</p><details class="ultimate-how"><summary>Cách thi triển</summary><p>${kit.ultimate.detail}</p><small>${kit.ultimate.stages.join(' → ')}</small></details></div></div>`;
+    guide.innerHTML = `<div class="guide-heading"><b>${slot === 'player' ? '1P' : '2P'} · Bộ chiêu ${CHARACTERS[id].name}</b><span>Chỉ số so với 26 tướng · Hồi skill ngắn = trục lớn</span></div><div class="guide-content"><div class="combo-guide"><b>${[keys.light,keys.light,keys.light,keys.light].join(" → ")}</b><ol>${kit.combo.map(name => `<li>${name}</li>`).join('')}</ol><small>Đòn 4 hất văng · ${keys.light} ${keys.light} ${keys.heavy} kết thúc sớm · ${keys.light} ${keys.light} ${keys.skill} nối skill</small></div><div class="skill-guide"><b><kbd>${keys.skill}</kbd> ${kit.skill.name}</b><span>Hồi ${kit.skill.cooldown} giây</span><p>${kit.skill.detail}</p></div><div class="ultimate-guide"><b><kbd>${keys.ultimate}</kbd> ${kit.ultimate.name}</b><span>100 năng lượng · ${kit.ultimate.duration} giây</span><p>${kit.ultimate.preview}</p><details class="ultimate-how"><summary>Cách thi triển</summary><p>${kit.ultimate.detail}</p><small>${kit.ultimate.stages.join(' → ')}</small></details></div></div>`;
     $('pick-description').textContent = CHARACTERS[picks[slot]].description;
     onChange(picks.player, picks.opponent);
   }

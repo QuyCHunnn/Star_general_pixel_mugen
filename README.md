@@ -1,6 +1,6 @@
 # Star General Arena
 
-Fan game đối kháng 2D lấy cảm hứng từ các chiến tướng mecha Motor Nuclear. Chọn nhân vật, bước vào đấu trường và chiến đấu bằng những chuỗi đòn, vũ khí cùng tuyệt kỹ riêng.
+Fan game đối kháng 2D lấy cảm hứng từ các mecha Motor Nuclear, IN ERA+ và Infinite Dimension. Chọn nhân vật, bước vào đấu trường và chiến đấu bằng những chuỗi đòn, vũ khí cùng tuyệt kỹ riêng.
 
 Game chạy trực tiếp trên trình duyệt.
 

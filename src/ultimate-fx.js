@@ -1,11 +1,19 @@
-import { CHARACTERS } from './roster.js?v=portrait18';
-import { ULTIMATE_PROFILES, spearRackOrigin } from './ultimate-data.js?v=portrait18';
+import { CHARACTERS } from './roster.js?v=crossover21';
+import { ULTIMATE_PROFILES, spearRackOrigin } from './ultimate-data.js?v=crossover21';
 const FLOOR = 606;
 const line = (ctx, points) => { ctx.beginPath(); points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.stroke(); };
 const ring = (ctx, x,y,rx,ry) => { ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.stroke(); };
 
 export function drawUltimateGround(ctx, game, reduced) {
   for (const f of game.fighters) {
+    if(f.id==='nemesis'&&(f.ultIntro||f.ultCast||f.ultimate>0&&f.ultShots>0)){
+      const remaining=f.ultIntro?8:Math.max(0,8-f.ultStep);
+      ctx.save();ctx.strokeStyle='#ffb7be';ctx.fillStyle='#24324d';ctx.lineWidth=2;
+      for(let i=0;i<remaining;i++){
+        const a=(-145+i*19)*Math.PI/180,x=f.x-f.face*45+Math.cos(a)*f.face*130,y=FLOOR-f.y-220+Math.sin(a)*125;
+        ctx.save();ctx.translate(x,y);ctx.rotate(f.face*a);ctx.beginPath();ctx.moveTo(35,0);ctx.lineTo(-18,-7);ctx.lineTo(-9,0);ctx.lineTo(-18,7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+      }ctx.restore();
+    }
     if(f.id==='machao'&&f.ultimate>0&&f.ultSpears>0){
       ctx.save();ctx.strokeStyle='#e4efd1';ctx.fillStyle='#b8d68a';ctx.lineWidth=3;
       for(let slot=6-f.ultSpears;slot<6;slot++){
