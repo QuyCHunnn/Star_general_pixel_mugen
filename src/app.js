@@ -1,36 +1,61 @@
-import { SoloRun } from './solo.js?v=crossover21';
-import { SOLO_MODES, DIFFICULTIES } from './solo-content.js?v=crossover21';
-import { createProgressStore, hasAdvanced, progressKey, saveCampaign, saveChallenge, saveRecord } from './solo-progress.js?v=crossover21';
-import { createSoloMenu } from './solo-menu.js?v=crossover21';
-import { HD_FIGHTER_KEYS } from './hd-roster.js?v=crossover21';
-import { ultimateBusy, ultimateSpec } from './ultimate-data.js?v=crossover21';
-import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=crossover21';
-import { Arena, CHARACTERS, WIDTH, HEIGHT, FLOOR, clamp } from './combat.js?v=crossover21';
-import { animationFor, spriteGeometry } from './animation.js?v=crossover21';
-import { ASSET_FILES, isMounted } from './roster.js?v=crossover21';
-import { fighterGuide } from './fighter-info.js?v=crossover21';
-import { STAGES } from './stages.js?v=crossover21';
-import { createCharacterSelect, paintPortrait } from './selection.js?v=crossover21';
+import { SoloRun } from './solo.js?v=polish22';
+import { SOLO_MODES, DIFFICULTIES } from './solo-content.js?v=polish22';
+import { createProgressStore, hasAdvanced, progressKey, saveCampaign, saveChallenge, saveRecord } from './solo-progress.js?v=polish22';
+import { createSoloMenu } from './solo-menu.js?v=polish22';
+import { HD_FIGHTER_KEYS } from './hd-roster.js?v=polish22';
+import { ultimateBusy, ultimateSpec } from './ultimate-data.js?v=polish22';
+import { drawUltimateGround, drawUltimateIntro, drawUltimateImpacts } from './ultimate-fx.js?v=polish22';
+import { Arena, CHARACTERS, WIDTH, HEIGHT, FLOOR, clamp } from './combat.js?v=polish22';
+import { animationFor, spriteGeometry } from './animation.js?v=polish22';
+import { ASSET_FILES, isMounted } from './roster.js?v=polish22';
+import { fighterGuide } from './fighter-info.js?v=polish22';
+import { STAGES } from './stages.js?v=polish22';
+import { createCharacterSelect, paintPortrait } from './selection.js?v=polish22';
 
+import { FX_LIMITS, feedbackTier, addTrauma, decayTrauma, cameraOffset, drawCombatMark, drawStageAtmosphere, drawProjectileWake } from './combat-fx.js?v=polish22';
+import { PRESENTATION_KEY, loadPresentation } from './presentation.js?v=polish22';
 const $ = id => document.getElementById(id);
+let presentationStorage;try{presentationStorage=window.localStorage;}catch{}
+const presentation=loadPresentation(presentationStorage,matchMedia('(prefers-reduced-motion: reduce)').matches);
+let reduceMotion=presentation.reduceMotion;
+const backgroundCache=document.createElement('canvas');let backgroundSignature='';
+
 const canvas = $('game'), ctx = canvas.getContext('2d');
 function resizeCanvas() {
   const displayWidth=canvas.getBoundingClientRect().width;
-  const scale=Math.min(2,Math.max(1,displayWidth*(window.devicePixelRatio||1)/WIDTH));
+  const scale=Math.min(presentation.quality==='low'?1:1.75,Math.max(1,displayWidth*(window.devicePixelRatio||1)/WIDTH));
   const width=Math.round(WIDTH*scale),height=Math.round(HEIGHT*scale);
   if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
 }
 new ResizeObserver(resizeCanvas).observe(canvas);
 window.addEventListener('resize',resizeCanvas);
 resizeCanvas();
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const images = {};
 let selectedStage = 'tianmen';
 let game = new Arena(), selected = 'lubu', opponent = 'zhao', started = false, ready = false;
 let particles = [], slashes = [], trails = [], screenShake = 0, flash = 0;
-let ultimateImpacts = [];
+let ultimateImpacts = [], healthEcho = [], lastFlashAt=-1;
 let elapsed = 0, lastTime = 0, resultShown = false, soundOn = false, audio = null;
 const held = [{}, {}];
+let presentationWasPaused=false;
+$('visual-settings').onclick=()=>{presentationWasPaused=game.paused;game.paused=true;clearInput();$('presentation').showModal();};
+$('close-presentation').onclick=()=>$('presentation').close();
+$('presentation').addEventListener('close',()=>{clearInput();if(started&&game.phase!=='matchOver')pause(presentationWasPaused);else game.paused=presentationWasPaused;});
+function syncPresentation(){
+  $('fx-quality').value=presentation.quality;$('fx-shake').value=Math.round(presentation.shake*100);
+  $('fx-shake-value').textContent=`${Math.round(presentation.shake*100)}%`;
+  $('fx-motion').checked=presentation.reduceMotion;$('fx-flashes').checked=presentation.reduceFlashes;
+}
+for(const id of ['fx-quality','fx-shake','fx-motion','fx-flashes'])$(id).addEventListener('input',()=>{
+  presentation.quality=$('fx-quality').value;presentation.shake=Number($('fx-shake').value)/100;
+  presentation.reduceMotion=$('fx-motion').checked;presentation.reduceFlashes=$('fx-flashes').checked;
+  reduceMotion=presentation.reduceMotion;if(reduceMotion)screenShake=0;
+  if(presentation.reduceFlashes)flash=0;
+  syncPresentation();resizeCanvas();
+  try{presentationStorage?.setItem(PRESENTATION_KEY,JSON.stringify(presentation));}catch{$('fx-note').textContent='Thiết lập có hiệu lực trong phiên này; trình duyệt không lưu được.';}
+});
+syncPresentation();
 const fighterLoads = new Map();
 let starting = false, soloRun = null, soloHudSignature = '';
 let progressStorage;try{progressStorage=window.localStorage;}catch{}
@@ -119,7 +144,7 @@ async function begin(mode, session = null) {
   game = new Arena(encounter?.options??{mode,player,opponent:enemy,difficulty:soloMenu.difficulty});
   if(session){session.beginBattle();selection.setStage(encounter.stage);if(session.mode==='challenge'){game.fighters[0].x=500;game.fighters[1].x=675;}if(session.mode==='campaign')saveCampaign(progress,session);}
   soloHudSignature='';$('solo-hud').hidden=!session;
-  ultimateImpacts = []; particles = []; slashes = []; trails = []; screenShake = 0; flash = 0;
+  ultimateImpacts = []; healthEcho = []; particles = []; slashes = []; trails = []; screenShake = 0; flash = 0;
   started = true; resultShown = false;
   clearInput();
   for (const id of ['menu', 'pause-screen', 'result']) $(id).hidden = true;
@@ -191,10 +216,10 @@ function press(index, action) {
 
 addEventListener('keydown', e => {
   if (e.code === 'Escape') {
-    if ($('moves').open || $('solo-menu').open) return;
+    if ($('moves').open || $('solo-menu').open || $('presentation').open) return;
     e.preventDefault(); if (!e.repeat) pause(); return;
   }
-  if ($('solo-menu').open || $('moves').open || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if ($('solo-menu').open || $('moves').open || $('presentation').open || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.key === '?' && !e.repeat) { openHelp(); return; }
   if (e.code === 'KeyR' && started && !e.repeat) { restartCurrent(); return; }
   const binding = bindings[e.code];
@@ -206,8 +231,8 @@ addEventListener('keyup', e => {
   const binding = bindings[e.code];
   if (binding) delete held[binding[0]][binding[1]];
 });
-addEventListener('blur', () => { clearInput(); if (started) pause(true); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInput(); pause(true); } });
+addEventListener('blur', () => { clearInput();if($('presentation').open)presentationWasPaused=true;if(started)pause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearInput();if($('presentation').open)presentationWasPaused=true;pause(true); } });
 for (const button of document.querySelectorAll('[data-key]')) {
   button.addEventListener('pointerdown', e => {
     e.preventDefault(); button.setPointerCapture(e.pointerId);
@@ -244,6 +269,8 @@ $('fullscreen').onclick = async () => {
 };
 
 function burst(x, y, color, count = 24, power = 1) {
+  const budget=FX_LIMITS[presentation.quality].particles;
+  count=Math.min(Math.ceil(count*(presentation.quality==='low'?.45:1)),Math.max(0,budget-particles.length));
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2, speed = (80 + Math.random() * 360) * power;
     particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
@@ -255,9 +282,9 @@ function handleEvents() {
     const f = game.fighters[e.index];
     soloRun?.observe(e,game);
     if (e.type === 'hit' || e.type === 'block') {
-      burst(e.x, e.y, e.type === 'block' ? '#c1e9ff' : CHARACTERS[f.id].color, e.type === 'block' ? 14 : 32, e.finisher ? 1.5 : 1);
-      screenShake = e.finisher ? 12 : e.type === 'block' ? 2 : 6;
-      slashes.push({ x: e.x, y: e.y, life: .23, max: .23, color: CHARACTERS[f.id].color, face: f.face, ring: true });
+      const tier=feedbackTier(e),color=e.type==='block'?'#aee8ff':CHARACTERS[f.id].color;
+      burst(e.x,e.y,color,tier.particles,tier.power);screenShake=addTrauma(screenShake,tier.trauma);
+      slashes.push({x:e.x,y:e.y,life:e.finisher?.32:.23,max:e.finisher?.32:.23,color,face:f.face,impact:e.type==='hit',guard:e.type==='block',heavy:e.finisher});
       if (e.combo >= 2 && e.type === 'hit') status(`${CHARACTERS[f.id].name}: ${e.combo} HIT · ${f.comboDamage} sát thương.`);
       sound(e.type);
     } else if (e.type === 'swing') {
@@ -266,7 +293,7 @@ function handleEvents() {
         color: CHARACTERS[f.id].color, face: f.face, ring: false, heavy: e.kind !== 'light', variant: e.variant });
       sound('attack');
     } else if (e.type === 'ultimate') {
-      flash = reduceMotion ? 0 : .08; screenShake = 0;
+      if(!reduceMotion&&!presentation.reduceFlashes&&elapsed-lastFlashAt>.4){flash=.045;lastFlashAt=elapsed;} screenShake = 0;
       burst(f.x, FLOOR - 30, CHARACTERS[f.id].color, 30, .6);
       status(`${CHARACTERS[f.id].name} — ${e.text}!`); sound('ultimate');
     } else if (e.type === 'ultimateWindup') {
@@ -276,7 +303,7 @@ function handleEvents() {
     } else if (e.type === 'ultimateImpact') {
       ultimateImpacts.push({ ...e, life:e.final ? .65 : .4, max:e.final ? .65 : .4 });
       ultimateImpacts = ultimateImpacts.slice(-20);
-      if (e.final) screenShake = Math.max(screenShake, 4);
+      if (e.final) screenShake=addTrauma(screenShake,.12);
     } else if (e.type === 'ultimateInterrupted') {
       status(`${CHARACTERS[f.id].name}: tuyệt kỹ bị ngắt!`);
     } else if (e.type === 'ultimateEnd') {
@@ -284,10 +311,10 @@ function handleEvents() {
     } else if (e.type === 'immune') {
       burst(e.x, e.y, '#e6c18a', 10, .6);
     } else if (e.type === 'dragonStrike') {
-      screenShake = 9; burst(f.x, FLOOR - 180, '#79edff', 22);
+      screenShake=addTrauma(screenShake,.45); burst(f.x, FLOOR - 180, '#79edff', 22);
     } else if (e.type === 'thunder') {
       slashes.push({ x: e.x, y: e.y, life: .4, max: .4, color: CHARACTERS[f.id].color, face: 1, thunder: true });
-      screenShake = 7;
+      screenShake=addTrauma(screenShake,.35);
     } else if (e.type === 'shockwave') {
       slashes.push({ x: f.x, y: FLOOR - f.y - 30, life: .45, max: .45, color: CHARACTERS[f.id].color,
         face: 1, ring: true, range: e.range });
@@ -347,7 +374,7 @@ function sprite(f, alpha = 1, override = null) {
   ctx.translate(f.x, FLOOR - f.y + sway);
   ctx.scale(f.face, 1);
   if (f.hp <= 0) { ctx.rotate(-.8); ctx.globalAlpha *= .6; }
-  ctx.filter = f.flash > 0 ? 'brightness(1.8) contrast(1.04)' : 'contrast(1.04)';
+  ctx.filter = f.flash > 0&&!presentation.reduceFlashes ? 'brightness(1.35)' : 'none';
   ctx.drawImage(image, clip.frame * cellW, top * image.height, cellW, height * image.height,
     -size * anchorX, offsetY, size, heightPx);
   ctx.restore();
@@ -382,6 +409,7 @@ function drawProjectile(p) {
   if (p.delay > 0) return;
   const f = game.fighters[p.owner], color = CHARACTERS[f.id].color;
   ctx.save(); ctx.translate(p.x, p.y); ctx.scale(p.direction, 1); ctx.rotate(Math.atan2(p.vy, p.speed));
+  drawProjectileWake(ctx,p,color,elapsed,reduceMotion,presentation.quality);
   ctx.globalAlpha = .2; polygon([[-180, -12], [0, -20], [64, 0], [0, 20], [-180, 12]], color);
   ctx.globalAlpha = 1;
   if (p.dragon) {
@@ -422,46 +450,18 @@ function drawProjectile(p) {
 }
 
 function drawEffects(dt) {
-  for (const s of slashes) {
-    s.life -= dt;
-    const progress = 1 - s.life / s.max;
-    ctx.save(); ctx.translate(s.x, s.y); ctx.scale(s.face, 1);
-    if (!s.ring && s.variant === 'rising') ctx.rotate(-.7);
-    else if (!s.ring && s.variant === 'overhead') ctx.rotate(.6);
-    ctx.globalAlpha = Math.max(0, s.life / s.max);
-    ctx.strokeStyle = s.color;
-    ctx.lineWidth = s.ring ? 3 : s.heavy ? 11 : 5;
-    if (s.thunder) {
-      ctx.beginPath(); ctx.moveTo(0, -550); ctx.lineTo(-30, -210); ctx.lineTo(20, -220); ctx.lineTo(0, 140); ctx.stroke();
-    } else if (s.ring) {
-      ctx.beginPath(); ctx.arc(0, 0, 15 + progress * (s.range ?? 70), 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-      for (let i = 0; i < 6; i++) {
-        const a = i * Math.PI / 3 + progress;
-        ctx.beginPath(); ctx.moveTo(Math.cos(a) * 8, Math.sin(a) * 8);
-        ctx.lineTo(Math.cos(a) * (45 + progress * 60), Math.sin(a) * (45 + progress * 60)); ctx.stroke();
-      }
-    } else if (s.variant === 'thrust') {
-      ctx.beginPath(); ctx.moveTo(-110, 0); ctx.lineTo(110 + progress * 35, 0); ctx.stroke();
-    } else if (s.variant === 'spin') {
-      ctx.beginPath(); ctx.ellipse(-45, 20, 185, 65, 0, progress * 2, Math.PI * 1.8 + progress); ctx.stroke();
-    } else {
-      ctx.beginPath(); ctx.ellipse(-55, 0, s.heavy ? 160 : 115, s.heavy ? 140 : 70, -.35, -1.6 + progress, 1.3 + progress); ctx.stroke();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-    }
-    ctx.restore();
-  }
-  slashes = slashes.filter(s => s.life > 0);
+  for (const mark of slashes) {mark.life-=dt;drawCombatMark(ctx,mark,presentation.quality,presentation.reduceFlashes);}
+  slashes=slashes.filter(s=>s.life>0).slice(-FX_LIMITS[presentation.quality].marks);
   for (const p of particles) {
     p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 460 * dt;
     ctx.globalAlpha = Math.max(0, p.life / p.max); ctx.strokeStyle = p.color; ctx.lineWidth = p.size;
     ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * .035, p.y - p.vy * .035); ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  particles = particles.filter(p => p.life > 0).slice(-350);
+  particles = particles.filter(p => p.life > 0).slice(-FX_LIMITS[presentation.quality].particles);
 }
 
-function hud() {
+function hud(dt) {
   ctx.save();
   ctx.fillStyle = '#100e18b8'; ctx.fillRect(0, 0, WIDTH, 116);
   for (const f of game.fighters) {
@@ -478,6 +478,11 @@ function hud() {
     text(info.title, left ? startX : startX + 430, 49, 10, '#c6b7bf', left ? 'left' : 'right');
     polygon([[startX, 59], [startX + 430, 59], [startX + 419, 85], [startX - 11, 85]], '#27212d', '#e6c18a');
     ctx.save(); ctx.beginPath(); ctx.rect(startX - 6, 63, 432, 18); ctx.clip();
+    let echo=healthEcho[f.index];
+    if(!echo||echo.round!==game.round||f.hp>echo.hp)echo=healthEcho[f.index]={hp:f.hp,last:f.hp,hold:0,round:game.round};
+    if(f.hp<echo.last){echo.hold=.25;echo.last=f.hp;}
+    echo.hold=Math.max(0,echo.hold-dt);if(!echo.hold)echo.hp=Math.max(f.hp,echo.hp-dt*f.maxHp*1.7);
+    const echoWidth=425*echo.hp/f.maxHp;ctx.fillStyle='#f4c394';ctx.fillRect(left?startX-4:startX+422-echoWidth,63,echoWidth,18);
     ctx.fillStyle = info.color;
     const healthWidth = 425 * f.hp / f.maxHp;
     ctx.fillRect(left ? startX - 4 : startX + 422 - healthWidth, 63, healthWidth, 18);
@@ -518,33 +523,31 @@ function render(dt) {
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   ctx.save();
-  if (!reduceMotion && screenShake > 0) ctx.translate((Math.random() - .5) * screenShake, (Math.random() - .5) * screenShake * .7);
+  const shake=cameraOffset(screenShake,elapsed,reduceMotion?0:presentation.shake);ctx.translate(shake.x,shake.y);
   const stage = STAGES[selectedStage], background = images[`stage_${selectedStage}`];
-  if (background) ctx.drawImage(background, 0, 0, WIDTH, HEIGHT);
-  else { ctx.fillStyle = '#1c1821'; ctx.fillRect(0, 0, WIDTH, HEIGHT); }
-  // Quiet drifting embers preserve depth without obscuring the combat plane.
-  if (!reduceMotion) for (let i = 0; i < 20; i++) {
-    const x = (i * 139 + elapsed * (7 + i % 4)) % WIDTH;
-    const y = 170 + (i * 87 - elapsed * 18) % 410;
-    ctx.globalAlpha = .3 + Math.sin(elapsed + i) * .2; ctx.fillStyle = stage.color;
-    ctx.fillRect(x, y, 2, 2);
+  if (background) {
+    const signature=`${selectedStage}:${canvas.width}:${canvas.height}`;
+    if(backgroundSignature!==signature){backgroundCache.width=canvas.width;backgroundCache.height=canvas.height;const bg=backgroundCache.getContext('2d');bg.imageSmoothingQuality='high';bg.drawImage(background,0,0,backgroundCache.width,backgroundCache.height);backgroundSignature=signature;}
+    ctx.drawImage(backgroundCache,0,0,WIDTH,HEIGHT);
   }
+  else { ctx.fillStyle = '#1c1821'; ctx.fillRect(0, 0, WIDTH, HEIGHT); }
+  drawStageAtmosphere(ctx,stage,elapsed,reduceMotion,presentation.quality);
   ctx.globalAlpha = 1;
   for (const t of trails) {
     t.life -= dt;
-    sprite({ ...game.fighters[t.index], x: t.x, y: t.y, face: t.face }, Math.max(0, t.life * .9), 1);
+    if(!reduceMotion)sprite({ ...game.fighters[t.index], x: t.x, y: t.y, face: t.face }, Math.max(0, t.life * .9), 1);
   }
   trails = trails.filter(t => t.life > 0);
-  drawUltimateGround(ctx, game, reduceMotion);
+  drawUltimateGround(ctx, game, reduceMotion, presentation.quality);
   for (const f of game.fighters) drawFighter(f);
   for (const p of game.projectiles) drawProjectile(p);
   drawEffects(dt);
-  drawUltimateImpacts(ctx, ultimateImpacts, game.fighters, dt, reduceMotion, (f,alpha)=>sprite(f,alpha));
+  drawUltimateImpacts(ctx, ultimateImpacts, game.fighters, dt, reduceMotion, (f,alpha)=>sprite(f,alpha), presentation.quality, presentation.reduceFlashes);
   ultimateImpacts = ultimateImpacts.filter(effect => effect.life > 0);
   ctx.restore();
-  screenShake = Math.max(0, screenShake - dt * 40);
+  screenShake = decayTrauma(screenShake,dt);
   if (flash > 0) { ctx.fillStyle = `rgba(255,238,255,${Math.max(0, flash)})`; ctx.fillRect(0, 0, WIDTH, HEIGHT); flash -= dt; }
-  hud();
+  hud(dt);
   drawUltimateIntro(ctx, game, (f,x,y,size)=>paintPortrait(ctx,images[`${f.id}Portrait`],f.id,x,y,size,Boolean(f.index)));
   if (started && game.phase === 'countdown') {
     const label = game.phaseTime > 1.2 ? `HIỆP ${game.round}` : 'GIAO CHIẾN';
@@ -603,6 +606,7 @@ load();
 
 // Read-only browser diagnostics; combat tests use the exported Arena directly.
 window.arenaState = () => ({ ready, started, stage: selectedStage, mode: game.mode, phase: game.phase, paused: game.paused,
+  presentation:{...presentation,trauma:screenShake,particles:particles.length,marks:slashes.length},
   solo:soloRun?{mode:soloRun.mode,player:soloRun.player,difficulty:soloRun.difficulty,index:soloRun.index,wins:soloRun.wins,score:soloRun.score,challenge:soloRun.challenge?.id??null,goals:soloRun.mode==='challenge'?soloRun.tracker.challengeDone(soloRun.challenge):null}:null, difficulty:game.difficulty, round: game.round, timer: game.timer, cinematic: game.cinematic ? { ...game.cinematic } : null, projectiles: game.projectiles.length,
   shots: game.projectiles.map(p => ({ x: p.x, y: p.y, originX: p.originX, originY: p.originY, delay: p.delay, kind: p.kind })),
   fighters: game.fighters.map(f => ({ id: f.id, x: f.x, y: f.y, hp: f.hp, maxHp: f.maxHp, meter: f.meter,

@@ -1,0 +1,10 @@
+#presentation{max-width:540px;background:#19334a;border-color:#6d91a6;color:#fff3df}
+#presentation h2{font-size:24px;line-height:1.4;margin-bottom:12px}
+#presentation>p{color:#c4d7e0}.presentation-fields{display:grid;gap:16px;padding:20px 0}
+.presentation-fields label{font-size:15px;line-height:1.5}.presentation-fields select{display:block;width:100%;min-height:46px;margin-top:8px;padding:10px;background:#0e263b;border:1px solid #7f9aaa;color:#fff3df;font:inherit}
+.presentation-fields input[type=range]{width:100%;min-height:44px;accent-color:#efce8c;margin-top:-16px}
+.presentation-fields output{float:right;color:#efce8c}.presentation-check{display:flex;align-items:center;gap:12px;min-height:44px}
+.presentation-check input{width:22px;height:22px;flex:none;accent-color:#efce8c}#fx-note{font-size:12px}
+.presentation-fields :focus-visible{outline:3px solid #83e6ff;outline-offset:4px}
+.arcade-select .stage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:500px){#presentation{padding:20px}.header-actions{gap:6px}.header-actions button{min-height:44px}.arcade-select .stage-grid{gap:8px}}

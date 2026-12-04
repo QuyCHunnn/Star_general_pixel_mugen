@@ -1,6 +1,6 @@
-import { ULTIMATE_INTRO, ULTIMATE_PROFILES, ultimateSpec } from './ultimate-data.js?v=crossover21';
-import { CHARACTERS } from './roster.js?v=crossover21';
-import { COMBO_NAMES } from './combo-data.js?v=crossover21';
+import { ULTIMATE_INTRO, ULTIMATE_PROFILES, ultimateSpec } from './ultimate-data.js?v=polish22';
+import { CHARACTERS } from './roster.js?v=polish22';
+import { COMBO_NAMES } from './combo-data.js?v=polish22';
 
 const axes = [
   ['Sinh lực', c => c.hp, n => `${n} HP`],

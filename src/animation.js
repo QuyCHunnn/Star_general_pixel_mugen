@@ -1,6 +1,6 @@
 // Six drawn frames per clip. Attack playback follows simulation time, including hit stop.
-import { CHARACTERS, isMounted } from './roster.js?v=crossover21';
-import { SPRITE_LAYOUT } from './sprite-layout.js?v=crossover21';
+import { CHARACTERS, isMounted } from './roster.js?v=polish22';
+import { SPRITE_LAYOUT } from './sprite-layout.js?v=polish22';
 
 export const SPRITE_METRICS = {
   foot: { size: 430, anchorX: .47, anchorY: .94 },

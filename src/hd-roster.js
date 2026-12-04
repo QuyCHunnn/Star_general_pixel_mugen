@@ -1,4 +1,4 @@
-import { CROSSOVER_KEYS } from './crossover-roster.js?v=crossover21';
+import { CROSSOVER_KEYS } from './crossover-roster.js?v=polish22';
 // Six high-resolution drawn poses per clip, 3 columns × 2 rows.
 export const HD_FIGHTER_KEYS = {
   ...CROSSOVER_KEYS,

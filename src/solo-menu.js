@@ -1,7 +1,7 @@
-import { CHARACTERS } from './roster.js?v=crossover21';
-import { STAGES } from './stages.js?v=crossover21';
-import { CHALLENGES, DIFFICULTIES, SOLO_MODES, campaignFor, hasCampaign } from './solo-content.js?v=crossover21';
-import { hasAdvanced, progressKey } from './solo-progress.js?v=crossover21';
+import { CHARACTERS } from './roster.js?v=polish22';
+import { STAGES } from './stages.js?v=polish22';
+import { CHALLENGES, DIFFICULTIES, SOLO_MODES, campaignFor, hasCampaign } from './solo-content.js?v=polish22';
+import { hasAdvanced, progressKey } from './solo-progress.js?v=polish22';
 export function createSoloMenu({getPlayer,store,onStart}){
   const $=id=>document.getElementById(id);let mode='campaign',difficulty='normal',challenge='four',busy=false;
   const dialog=$('solo-menu');

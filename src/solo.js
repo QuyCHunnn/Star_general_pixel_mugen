@@ -1,5 +1,6 @@
-import { CHARACTERS } from './roster.js?v=crossover21';
-import { BOSSES, CHALLENGES, DIFFICULTIES, SOLO_MODES, campaignFor, shuffledOpponents } from './solo-content.js?v=crossover21';
+import { CHARACTERS } from './roster.js?v=polish22';
+import { STAGES } from './stages.js?v=polish22';
+import { BOSSES, CHALLENGES, DIFFICULTIES, SOLO_MODES, campaignFor, shuffledOpponents } from './solo-content.js?v=polish22';
 
 export class BattleTracker {
   constructor(){this.startedAt=null;this.maxCombo=0;this.damage=0;this.damageTaken=0;this.blocks=0;this.skillHits=0;this.ultimateHits=0;this.routes={four:0,heavy:0,long:0,skillRoute:0,cleanFour:0};this.steps=[];this.lastCombo=0;this.lastHit=0;this.clean=true;}
@@ -58,7 +59,7 @@ export class SoloRun {
     const base=Object.keys(DIFFICULTIES).indexOf(this.difficulty);
     const difficulty=this.mode==='survival'?Object.keys(DIFFICULTIES)[Math.min(2,base+Math.floor(this.index/3))]:this.difficulty;
     return {
-      opponent:enemy,stage:node?.stage??['tianmen','bamboo','forge'][this.index%3],goals:node?.goals??[],
+      opponent:enemy,stage:node?.stage??Object.keys(STAGES)[this.index%Object.keys(STAGES).length],goals:node?.goals??[],
       title:this.mode==='campaign'?`${campaign.title} · ${this.index+1}/3`:this.mode==='arcade'?`Arcade · ${this.index+1}/5`:this.mode==='survival'?`Survival · lượt ${this.index+1}${boss?' · Thủ lĩnh':''}`:this.challenge.name,
       brief:node?.brief??(this.mode==='challenge'?this.challenge.hint:`Đối thủ: ${CHARACTERS[enemy].name}`),
       options:{mode:this.mode==='challenge'&&!this.challenge.ai?'training':'ai',player:this.player,opponent:enemy,difficulty,

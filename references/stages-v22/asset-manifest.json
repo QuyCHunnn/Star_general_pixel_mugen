@@ -1,0 +1,13 @@
+{
+  "generated_on": "2026-12-04",
+  "tool": "built-in image_gen",
+  "art_direction": "Painted anime mecha environments, no fighters or UI, continuous level foreground, depth and lighting matching the existing arena family",
+  "source_kind": "AI-generated original environment artwork",
+  "licence_note": "Generated fan-game backgrounds; no external photographs or asset packs used",
+  "qa_command": "python3 .agents/skills/create-game-assets/scripts/asset_report.py assets/stages/orbital-v22.png assets/stages/frost-v22.png assets/stages/storm-v22.png --expect-size 1672x941 --json",
+  "assets": [
+    {"id":"orbital","path":"assets/stages/orbital-v22.png","name":"Thiên cảng","width":1672,"height":941,"mode":"RGB","source":"image_gen exec-bd01ae9f-83bf-4911-b94e-f574ff8534d4","technical_checks_passed":true,"in_game_reviewed":true},
+    {"id":"frost","path":"assets/stages/frost-v22.png","name":"Tuyết quan","width":1672,"height":941,"mode":"RGB","source":"image_gen exec-160c8b4a-32ff-489b-b5d0-a8946456e68f","technical_checks_passed":true,"in_game_reviewed":true},
+    {"id":"storm","path":"assets/stages/storm-v22.png","name":"Lôi khư","width":1672,"height":941,"mode":"RGB","source":"image_gen exec-52522a75-3f4c-4c47-a34e-e8e914711198","technical_checks_passed":true,"in_game_reviewed":true}
+  ]
+}

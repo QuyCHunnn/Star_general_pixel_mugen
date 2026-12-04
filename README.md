@@ -4,9 +4,9 @@ Fan game đối kháng 2D lấy cảm hứng từ các mecha Motor Nuclear, IN E
 
 Game chạy trực tiếp trên trình duyệt.
 
-![Màn hình chọn chiến tướng](docs/images/lobby-desktop.png)
+![Màn hình chọn chiến tướng](docs/images/polish-selection.png)
 
-![Lữ Bố và Mã Siêu cùng cưỡi ngựa đối đầu trong đấu trường](docs/images/lubu-vs-machao-mounted.png)
+![Fenrir đối đầu Nemesis tại Thiên cảng](docs/images/polish-stage-orbital.png)
 
 ## Cài và chạy trên máy
 
@@ -67,6 +67,7 @@ Ultimate cần **100 năng lượng**. Trong **Luyện tập**, năng lượng t
 | R | Chơi lại trận đang chơi; Survival bắt đầu lượt mới |
 | ? | Mở bảng chiêu thức |
 | Âm thanh | Bật / tắt tiếng ở đầu trang |
+| Hiển thị | Chọn chất lượng hiệu ứng, mức rung và giảm chớp sáng / chuyển động |
 | Toàn màn hình | Phóng game toàn màn hình nếu trình duyệt hỗ trợ |
 
 Trong menu tạm dừng, chọn **Về màn hình đầu** để quay lại màn chọn tướng.
